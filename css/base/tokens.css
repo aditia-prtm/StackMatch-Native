@@ -1,0 +1,15 @@
+:root {
+  color-scheme: dark;
+  --background: #09090b;
+  --foreground: #ffffff;
+  --surface: #141417;
+  --surface-elevated: #121215;
+  --surface-subtle: #0c0c0e;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --accent-soft: rgba(16, 185, 129, 0.12);
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+}

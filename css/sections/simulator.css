@@ -1,0 +1,4 @@
+/* Score simulator SVG ring */
+.score-ring-progress {
+  transition: stroke-dashoffset 300ms ease-out, stroke 300ms ease-out;
+}
