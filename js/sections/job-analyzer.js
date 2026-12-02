@@ -97,7 +97,7 @@ window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
     syncTextState();
   });
 
-  imageInput?.addEventListener("change", (e) => {
+  imageInput?.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -116,10 +116,51 @@ window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
       previewImg.src = previewObjectUrl;
       previewWrap.classList.remove("hidden");
     }
-    showToast("Preview gambar dimuat (mode tampilan native).");
+
+    const ocrWrap = document.getElementById("ocr-progress-wrap");
+    const ocrPct = document.getElementById("ocr-progress-pct");
+    const ocrBar = document.getElementById("ocr-progress-bar");
+    const fileParser = window.LokerLens.services?.fileParser;
+
+    if (!fileParser?.extractTextFromImage) {
+      showToast("Preview gambar dimuat.");
+      return;
+    }
+
+    ocrWrap?.classList.remove("hidden");
+    if (ocrPct) ocrPct.textContent = "0%";
+    if (ocrBar) ocrBar.style.width = "0%";
+
+    try {
+      const text = await fileParser.extractTextFromImage(file, (pct) => {
+        if (ocrPct) ocrPct.textContent = `${pct}%`;
+        if (ocrBar) ocrBar.style.width = `${pct}%`;
+      });
+
+      if (!text || text.length < 20) {
+        if (imageError) {
+          imageError.textContent =
+            "Teks pada gambar kurang jelas atau tidak terbaca. Coba gambar dengan resolusi lebih tajam.";
+          imageError.classList.remove("hidden");
+        }
+        return;
+      }
+
+      textarea.value = text.slice(0, JOB_TEXT_MAX_LENGTH);
+      setInputError(null);
+      switchTab("text");
+      showToast("Teks dari gambar berhasil dibaca! Silakan periksa sebelum analisis.");
+    } catch {
+      if (imageError) {
+        imageError.textContent = "Gagal membaca teks dari gambar. Silakan coba gambar lain.";
+        imageError.classList.remove("hidden");
+      }
+    } finally {
+      ocrWrap?.classList.add("hidden");
+    }
   });
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (activeTab === "image") {
       switchTab("text");
@@ -139,60 +180,82 @@ window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
     setInputError(null);
 
     const core = window.LokerLens.core;
-    if (core && core.CANONICAL_SKILLS && core.saveAnalyzeSession) {
-      const lowerText = trimmed.toLowerCase();
-      const detected = [];
+    const ai = window.LokerLens.services?.ai;
+    const isAiConfigured = window.LokerLens.services?.isAiConfigured?.() ?? false;
 
-      for (const skill of core.CANONICAL_SKILLS) {
-        const needle = skill.name.toLowerCase();
-        if (lowerText.includes(needle)) {
-          detected.push({
-            name: skill.name,
-            category: skill.category,
-            importance: detected.length < 4 ? "required" : "nice_to_have",
-            minLevel: skill.category === "soft" ? 2 : 3,
-          });
-        }
-      }
-
-      const skills =
-        detected.length >= 2
-          ? detected.slice(0, 12)
-          : [
-              { name: "HTML", category: "technical", importance: "required", minLevel: 2 },
-              { name: "CSS", category: "technical", importance: "required", minLevel: 2 },
-              { name: "JavaScript", category: "technical", importance: "required", minLevel: 3 },
-              { name: "React", category: "technical", importance: "required", minLevel: 3 },
-              { name: "TypeScript", category: "technical", importance: "nice_to_have", minLevel: 2 },
-            ];
-
-      const firstLine = trimmed.split(/\r?\n/)[0]?.replace(/^lowongan\s*:\s*/i, "").trim();
-      const jobTitle = firstLine && firstLine.length <= 80 ? firstLine : "Posisi Lowongan";
-
-      const prevSession = core.loadAnalyzeSession();
-      const prevLevels = prevSession?.userLevels || {};
-      const nextLevels = {};
-      for (const s of skills) {
-        nextLevels[s.name] = prevLevels[s.name] ?? 0;
-      }
-
-      core.saveAnalyzeSession({
-        runId: core.createRunId(),
-        jobText: trimmed,
-        extraction: { jobTitle, skills },
-        userLevels: nextLevels,
-        prefilledCount: 0,
-        result: null,
-        explanation: null,
-        explainedRunId: null,
-        savedRunId: null,
-      });
-
-      window.location.href = "./analyze-skills.html";
-      return;
+    const originalSubmitHtml = submitBtn?.innerHTML;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = isAiConfigured ? "Mengekstrak Skill..." : "Memproses...";
     }
 
-    showToast("Teks lowongan valid!");
+    try {
+      let extraction = null;
+
+      if (isAiConfigured && ai?.extractSkills) {
+        extraction = await ai.extractSkills(trimmed);
+        if (!extraction || extraction.skills.length === 0) {
+          setInputError("Skill tidak terdeteksi, coba tempel teks lowongan yang lebih lengkap.");
+          return;
+        }
+      } else if (core && core.CANONICAL_SKILLS) {
+        const lowerText = trimmed.toLowerCase();
+        const detected = [];
+        for (const skill of core.CANONICAL_SKILLS) {
+          if (lowerText.includes(skill.name.toLowerCase())) {
+            detected.push({
+              name: skill.name,
+              category: skill.category,
+              importance: detected.length < 4 ? "required" : "nice_to_have",
+              minLevel: skill.category === "soft" ? 2 : 3,
+            });
+          }
+        }
+        const skills =
+          detected.length >= 2
+            ? detected.slice(0, 12)
+            : [
+                { name: "HTML", category: "technical", importance: "required", minLevel: 2 },
+                { name: "CSS", category: "technical", importance: "required", minLevel: 2 },
+                { name: "JavaScript", category: "technical", importance: "required", minLevel: 3 },
+                { name: "React", category: "technical", importance: "required", minLevel: 3 },
+                { name: "TypeScript", category: "technical", importance: "nice_to_have", minLevel: 2 },
+              ];
+        const firstLine = trimmed.split(/\r?\n/)[0]?.replace(/^lowongan\s*:\s*/i, "").trim();
+        const jobTitle = firstLine && firstLine.length <= 80 ? firstLine : "Posisi Lowongan";
+        extraction = { jobTitle, skills };
+      }
+
+      if (core && extraction && core.saveAnalyzeSession) {
+        const prevSession = core.loadAnalyzeSession();
+        const prevLevels = prevSession?.userLevels || {};
+        const nextLevels = {};
+        for (const s of extraction.skills) {
+          nextLevels[s.name] = prevLevels[s.name] ?? 0;
+        }
+
+        core.saveAnalyzeSession({
+          runId: core.createRunId(),
+          jobText: trimmed,
+          extraction,
+          userLevels: nextLevels,
+          prefilledCount: 0,
+          result: null,
+          explanation: null,
+          explainedRunId: null,
+          savedRunId: null,
+        });
+
+        window.location.href = "./analyze-skills.html";
+      }
+    } catch (err) {
+      showToast(err?.message || "Gagal menganalisis teks lowongan.", "error");
+    } finally {
+      if (submitBtn && originalSubmitHtml) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalSubmitHtml;
+      }
+    }
   });
 
   const existingSession = window.LokerLens.core?.loadAnalyzeSession?.();

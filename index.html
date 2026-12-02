@@ -209,6 +209,16 @@
                 />
               </label>
 
+              <div id="ocr-progress-wrap" class="hidden space-y-2 rounded-2xl border border-white/10 bg-[#0c0c0e] p-4">
+                <div class="flex items-center justify-between text-xs font-medium text-zinc-200">
+                  <span>Membaca teks dari gambar...</span>
+                  <span id="ocr-progress-pct" class="tabular-nums text-emerald-400 font-semibold">0%</span>
+                </div>
+                <div class="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                  <div id="ocr-progress-bar" class="h-full rounded-full bg-emerald-400 transition-all duration-200" style="width: 0%"></div>
+                </div>
+              </div>
+
               <div id="image-preview-wrap" class="hidden overflow-hidden rounded-2xl border border-white/10 bg-[#0c0c0e] p-2">
                 <img
                   id="image-preview-img"
@@ -565,8 +575,11 @@
     <script defer src="./js/core/config.js"></script>
     <script defer src="./js/core/constants.js"></script>
     <script defer src="./js/core/canonical-skills.js"></script>
+    <script defer src="./js/core/validate.js"></script>
     <script defer src="./js/core/session.js"></script>
     <script defer src="./js/services/supabase.js"></script>
+    <script defer src="./js/services/ai.js"></script>
+    <script defer src="./js/services/file-parser.js"></script>
     <script defer src="./js/data/constants.js"></script>
     <script defer src="./js/data/marquee.js"></script>
     <script defer src="./js/data/simulator.js"></script>

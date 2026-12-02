@@ -4,16 +4,21 @@ window.LokerLens.services = window.LokerLens.services || {};
 (() => {
   let client = null;
 
+  function getSupabaseKey() {
+    const cfg = window.LokerLens.config || {};
+    return cfg.SUPABASE_PUBLISHABLE_KEY || cfg.SUPABASE_ANON_KEY || "";
+  }
+
   function isSupabaseConfigured() {
     const cfg = window.LokerLens.config || {};
-    return Boolean(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && window.supabase?.createClient);
+    return Boolean(cfg.SUPABASE_URL && getSupabaseKey() && window.supabase?.createClient);
   }
 
   function getSupabase() {
     if (!isSupabaseConfigured()) return null;
     if (!client) {
       const cfg = window.LokerLens.config;
-      client = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+      client = window.supabase.createClient(cfg.SUPABASE_URL, getSupabaseKey());
     }
     return client;
   }

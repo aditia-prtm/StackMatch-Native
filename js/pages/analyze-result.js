@@ -78,8 +78,8 @@ window.LokerLens.initAnalyzeResultPage = function initAnalyzeResultPage() {
     </div>
 
     <div class="mt-6 rounded-2xl border border-white/10 bg-[#0c0c0e] p-4">
-      <p class="text-xs font-semibold text-emerald-400 mb-1.5">Ringkasan Analisis (Mode Lokal)</p>
-      <p class="text-sm leading-relaxed text-zinc-300">${mockExplanation}</p>
+      <p id="result-explain-label" class="text-xs font-semibold text-emerald-400 mb-1.5">Ringkasan Analisis</p>
+      <p id="result-explain-text" class="text-sm leading-relaxed text-zinc-300">${session.explanation || mockExplanation}</p>
     </div>
   `;
 
@@ -88,8 +88,46 @@ window.LokerLens.initAnalyzeResultPage = function initAnalyzeResultPage() {
     window.location.href = "./index.html#analyzer";
   });
 
-  // Auto-save analysis to Supabase if logged in and not yet saved
+  // Fetch AI explanation (if AI configured) and auto-save to Supabase (if logged in)
   (async () => {
+    let finalExplanation = session.explanation || mockExplanation;
+    const ai = window.LokerLens.services?.ai;
+    const isAiConfigured = window.LokerLens.services?.isAiConfigured?.() ?? false;
+
+    if (isAiConfigured && ai?.explainResult && session.explainedRunId !== session.runId) {
+      const labelEl = document.getElementById("result-explain-label");
+      const textEl = document.getElementById("result-explain-text");
+      if (labelEl) labelEl.textContent = "Menyusun Penjelasan AI...";
+      try {
+        const aiText = await ai.explainResult({
+          jobTitle: extraction.jobTitle,
+          score: result.score,
+          matched: result.matched.map((m) => ({ name: m.name, userLevel: m.userLevel, minLevel: m.minLevel })),
+          gaps: result.gaps.map((g) => ({
+            name: g.name,
+            userLevel: g.userLevel,
+            minLevel: g.minLevel,
+            importance: g.importance,
+          })),
+        });
+        if (aiText) {
+          finalExplanation = aiText;
+          if (labelEl) labelEl.textContent = "Penjelasan AI";
+          if (textEl) textEl.textContent = aiText;
+          const latest = core.loadAnalyzeSession();
+          if (latest) {
+            core.saveAnalyzeSession({
+              ...latest,
+              explanation: aiText,
+              explainedRunId: latest.runId,
+            });
+          }
+        }
+      } catch {
+        if (labelEl) labelEl.textContent = "Ringkasan Analisis";
+      }
+    }
+
     const sb = window.LokerLens.services?.getSupabase?.();
     const user = await window.LokerLens.services?.getCurrentUser?.();
     if (!sb || !user || session.savedRunId === session.runId) return;
@@ -101,7 +139,7 @@ window.LokerLens.initAnalyzeResultPage = function initAnalyzeResultPage() {
         job_title: extraction.jobTitle,
         job_text: (session.jobText || "").trim(),
         score: result.score,
-        explanation: mockExplanation,
+        explanation: finalExplanation,
       })
       .select("id")
       .single();

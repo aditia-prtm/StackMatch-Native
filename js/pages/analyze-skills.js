@@ -44,7 +44,111 @@ window.LokerLens.initAnalyzeSkillsPage = function initAnalyzeSkillsPage() {
       window.LokerLens.showToast?.(`${prefilled} skill otomatis diisi dari profil skill tersimpan.`);
       render();
     }
+
+    const saveProfileBtn = document.getElementById("save-profile-skills-btn");
+    saveProfileBtn?.classList.remove("hidden");
+    saveProfileBtn?.addEventListener("click", async () => {
+      const rows = session.extraction.skills
+        .filter((s) => (session.userLevels[s.name] ?? 0) > 0)
+        .map((s) => ({
+          user_id: user.id,
+          skill_name: s.name,
+          level: session.userLevels[s.name],
+          updated_at: new Date().toISOString(),
+        }));
+      if (rows.length === 0) return;
+      saveProfileBtn.disabled = true;
+      const { error } = await sb.from("user_skills").upsert(rows, { onConflict: "user_id,skill_name" });
+      saveProfileBtn.disabled = false;
+      if (error) {
+        window.LokerLens.showToast?.("Gagal menyimpan skill ke profil.", "error");
+      } else {
+        window.LokerLens.showToast?.(`${rows.length} skill disimpan ke profil.`);
+      }
+    });
   })();
+
+  // CV Uploader Modal
+  const cvModal = document.getElementById("cv-modal");
+  const openCvBtn = document.getElementById("open-cv-modal-btn");
+  const closeCvBtn = document.getElementById("close-cv-modal-btn");
+  const cvInput = document.getElementById("cv-file-input");
+  const cvStatus = document.getElementById("cv-modal-status");
+
+  openCvBtn?.addEventListener("click", () => cvModal?.classList.remove("hidden"));
+  closeCvBtn?.addEventListener("click", () => cvModal?.classList.add("hidden"));
+  cvModal?.addEventListener("click", (e) => {
+    if (e.target === cvModal) cvModal.classList.add("hidden");
+  });
+
+  cvInput?.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const parser = window.LokerLens.services?.fileParser;
+    const ai = window.LokerLens.services?.ai;
+    const { CV_TEXT_MIN_LENGTH, CV_TEXT_MAX_LENGTH } = core.constants;
+
+    if (cvStatus) {
+      cvStatus.textContent = "Membaca file CV di browser...";
+      cvStatus.className = "mt-3 text-xs text-zinc-300";
+      cvStatus.classList.remove("hidden");
+    }
+
+    try {
+      const lower = file.name.toLowerCase();
+      let cvText = "";
+      if (lower.endsWith(".pdf")) {
+        cvText = await parser.parsePdfFile(file);
+      } else if (lower.endsWith(".docx")) {
+        cvText = await parser.parseDocxFile(file);
+      } else {
+        throw new Error("Format file harus .pdf atau .docx.");
+      }
+
+      if (!cvText || cvText.length < CV_TEXT_MIN_LENGTH) {
+        throw new Error("Teks CV terlalu sedikit atau tidak terbaca.");
+      }
+
+      const trimmedCv = cvText.slice(0, CV_TEXT_MAX_LENGTH);
+      let cvSkills = [];
+
+      if (window.LokerLens.services?.isAiConfigured?.() && ai?.extractCv) {
+        if (cvStatus) cvStatus.textContent = "Mengekstrak skill dari CV dengan AI...";
+        cvSkills = await ai.extractCv(trimmedCv);
+      } else {
+        const lowerCv = trimmedCv.toLowerCase();
+        cvSkills = core.CANONICAL_SKILLS.filter((s) => lowerCv.includes(s.name.toLowerCase())).map((s) => ({
+          name: s.name,
+          level: 2,
+        }));
+      }
+
+      const cvMap = new Map(cvSkills.map((s) => [s.name, s.level]));
+      let matchedCount = 0;
+      for (const s of session.extraction.skills) {
+        if (cvMap.has(s.name)) {
+          session.userLevels[s.name] = cvMap.get(s.name);
+          matchedCount++;
+        }
+      }
+      core.saveAnalyzeSession(session);
+      render();
+      cvModal?.classList.add("hidden");
+      window.LokerLens.showToast?.(
+        matchedCount > 0
+          ? `${matchedCount} skill di checklist terisi otomatis dari CV.`
+          : `CV terbaca (${cvSkills.length} skill), namun belum ada yang cocok dengan lowongan ini.`
+      );
+    } catch (err) {
+      if (cvStatus) {
+        cvStatus.textContent = err?.message || "Gagal membaca file CV.";
+        cvStatus.className = "mt-3 text-xs font-medium text-rose-400";
+      }
+    } finally {
+      cvInput.value = "";
+    }
+  });
 
   function render() {
     const skills = session.extraction.skills;
