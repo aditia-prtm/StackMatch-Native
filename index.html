@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id" class="antialiased">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LokerLens | Analisis Kecocokan Skill &amp; Roadmap Belajar</title>
+    <meta
+      name="description"
+      content="Tempel teks lowongan kerja, ukur kecocokan skill kamu, dan dapatkan roadmap belajar terarah untuk menutup gap skill."
+    />
+
+    <!-- Google Fonts: DM Sans & Bricolage Grotesque -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS v4 Browser CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+        --font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+      }
+    </style>
+
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#09090b] text-white font-sans">
+    <!-- Navbar -->
+    <header class="fixed inset-x-0 top-0 z-40 border-b border-white/[0.08] bg-[#09090b]/80 text-white backdrop-blur-md">
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-10">
+        <a
+          href="./index.html"
+          class="flex items-center gap-2.5 rounded-lg text-lg font-bold tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 32 32"
+            width="28"
+            height="28"
+            fill="none"
+            class="text-white"
+            aria-hidden="true"
+          >
+            <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="2.5" fill="none" />
+            <circle cx="14" cy="14" r="4" stroke="currentColor" stroke-width="1.5" fill="none" />
+            <line x1="14" y1="6" x2="14" y2="9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="14" y1="19" x2="14" y2="22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="6" y1="14" x2="9" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="19" y1="14" x2="22" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="22" y1="22" x2="29" y2="29" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <span>LokerLens</span>
+        </a>
+
+        <!-- Desktop Nav & Auth -->
+        <div class="hidden md:flex items-center gap-2.5">
+          <nav aria-label="Navigasi utama" class="flex items-center gap-1">
+            <a
+              href="#roadmaps"
+              class="inline-flex h-10 items-center rounded-lg px-3.5 text-sm font-medium text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            >
+              Roadmap
+            </a>
+          </nav>
+          <a
+            href="./login.html"
+            class="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+            Masuk
+          </a>
+        </div>
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Toggle navigasi"
+          aria-expanded="false"
+          class="md:hidden flex h-11 w-11 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+        >
+          <svg id="mobile-icon-open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+          <svg id="mobile-icon-close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Drawer -->
+      <div
+        id="mobile-drawer"
+        class="hidden md:hidden space-y-1 border-t border-white/10 bg-[#09090b] px-4 py-3 text-white"
+      >
+        <a
+          href="#roadmaps"
+          class="mobile-nav-link block rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-white"
+        >
+          Roadmap
+        </a>
+        <div class="border-t border-white/10 pt-2">
+          <a
+            href="./login.html"
+            class="mobile-nav-link flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+              <polyline points="10 17 15 12 10 7" />
+              <line x1="15" y1="12" x2="3" y2="12" />
+            </svg>
+            Masuk / Daftar
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 bg-[#09090b] text-white">
+      <!-- Section 1: JobAnalyzerSection (Hero + Marquee Backdrop + Input Card) -->
+      <section
+        id="analyzer"
+        class="relative overflow-hidden border-b border-white/[0.08] bg-[#09090b] text-white"
+      >
+        <!-- Infinite Marquee Image Collage Backdrop -->
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 top-0 h-[640px] overflow-hidden select-none"
+        >
+          <div id="marquee-rows" class="flex flex-col gap-3 pt-16"></div>
+          <div class="absolute inset-0 bg-[#09090b]/30"></div>
+          <div
+            class="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,9,11,0.25)_0%,rgba(9,9,11,0.68)_52%,#09090b_95%)]"
+          ></div>
+        </div>
+
+        <div class="relative z-10 mx-auto max-w-7xl px-4 pt-28 pb-16 sm:px-6 sm:pt-32 lg:px-10 lg:pt-36 lg:pb-24">
+          <div class="mx-auto mb-10 max-w-4xl text-center">
+            <h1 class="text-4xl font-bold tracking-[-0.03em] text-white sm:text-6xl lg:text-[4.25rem] lg:leading-[1.04]">
+              LokerLens - Skill Analyzer
+            </h1>
+            <p class="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-lg">
+              Tempel teks atau unggah poster lowongan kerja. Lihat skill yang kurang, hitung skor objektif, dan buka roadmap belajarnya.
+            </p>
+          </div>
+
+          <!-- JobInput Card -->
+          <form
+            id="job-analyzer-form"
+            class="mx-auto w-full max-w-5xl rounded-3xl border border-white/12 bg-[#141417]/95 p-4 sm:p-6 text-white shadow-2xl shadow-black/80 backdrop-blur-xl"
+          >
+            <!-- Top Mode Badge -->
+            <div class="flex items-center justify-between gap-2">
+              <span
+                id="mode-badge"
+                class="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.06] px-3 py-1 text-xs font-medium text-zinc-200"
+              >
+                Teks ke Analisis Skill
+              </span>
+              <span class="text-[11px] text-zinc-500">Min 50 karakter</span>
+            </div>
+
+            <!-- Text Mode Body -->
+            <div id="text-tab-body" class="mt-4">
+              <div class="mt-4">
+                <label for="job-text-input" class="sr-only">Teks lowongan kerja</label>
+                <textarea
+                  id="job-text-input"
+                  rows="5"
+                  placeholder="Tempel teks lowongan kerja di sini (kualifikasi, tech stack, tanggung jawab)..."
+                  class="w-full resize-y bg-transparent text-sm sm:text-base leading-relaxed text-white placeholder:text-zinc-500 focus:outline-none disabled:opacity-60"
+                ></textarea>
+                <div class="mt-1 flex items-center justify-between gap-2 text-xs">
+                  <span id="job-input-error" class="text-transparent select-none">.</span>
+                  <span id="job-char-count" class="tabular-nums text-zinc-500">0/8000</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Image Mode Body -->
+            <div id="image-tab-body" class="hidden mt-4 space-y-4">
+              <label class="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/20 bg-[#0c0c0e] p-8 text-center hover:border-white/40 hover:bg-white/[0.03] transition-colors cursor-pointer">
+                <svg class="h-8 w-8 text-zinc-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                  <circle cx="9" cy="9" r="2" />
+                  <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                </svg>
+                <span class="mt-2.5 text-sm font-semibold text-white">
+                  Pilih gambar poster atau screenshot loker
+                </span>
+                <span class="mt-1 text-xs text-zinc-400">Format PNG, JPG, atau WEBP</span>
+                <input
+                  id="job-image-input"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  class="sr-only"
+                />
+              </label>
+
+              <div id="image-preview-wrap" class="hidden overflow-hidden rounded-2xl border border-white/10 bg-[#0c0c0e] p-2">
+                <img
+                  id="image-preview-img"
+                  src=""
+                  alt="Preview gambar lowongan"
+                  class="mx-auto max-h-56 rounded-xl object-contain"
+                />
+              </div>
+
+              <p id="image-error" class="hidden text-xs font-medium text-rose-400"></p>
+            </div>
+
+            <!-- Persistent Bottom Control Bar -->
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-3.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Mode Pill Switcher -->
+                <div
+                  role="tablist"
+                  aria-label="Metode input lowongan"
+                  class="inline-flex items-center rounded-full border border-white/10 bg-[#09090b] p-0.5"
+                >
+                  <button
+                    id="tab-btn-text"
+                    type="button"
+                    role="tab"
+                    aria-selected="true"
+                    class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+                  >
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                      <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                      <path d="M10 9H8" />
+                      <path d="M16 13H8" />
+                      <path d="M16 17H8" />
+                    </svg>
+                    Teks
+                  </button>
+                  <button
+                    id="tab-btn-image"
+                    type="button"
+                    role="tab"
+                    aria-selected="false"
+                    class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium text-zinc-400 hover:text-white transition-colors"
+                  >
+                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                      <circle cx="9" cy="9" r="2" />
+                      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+                    </svg>
+                    Gambar
+                  </button>
+                </div>
+
+                <button
+                  id="sample-job-btn"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-3.5 py-1.5 text-xs font-medium text-zinc-200 hover:bg-white/10 transition-colors"
+                >
+                  <svg class="h-3.5 w-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                  </svg>
+                  Contoh Loker
+                </button>
+              </div>
+
+              <div class="flex items-center gap-3 ml-auto">
+                <button
+                  id="reset-job-btn"
+                  type="button"
+                  class="hidden text-xs font-medium text-zinc-400 hover:text-white transition-colors"
+                >
+                  Reset
+                </button>
+
+                <button
+                  id="submit-job-btn"
+                  type="submit"
+                  class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs sm:text-sm font-semibold text-zinc-950 hover:bg-zinc-200 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                >
+                  Analisis Loker
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Section 2: Interactive Score Simulator (Hero) -->
+      <section class="border-b border-white/[0.08] bg-[#09090b] text-white">
+        <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
+          <div class="grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-16">
+            <!-- Left Column: Editorial Narrative + Live Score Focal Point -->
+            <div class="lg:col-span-5">
+              <h2 class="text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
+                Lihat bagaimana skor kecocokanmu dihitung.
+              </h2>
+              <p class="mt-4 text-base leading-relaxed text-zinc-400">
+                Setiap skill wajib memiliki bobot penuh, sedangkan nilai tambah berbobot setengah. Ubah level di sebelah kanan untuk melihat pengaruhnya secara langsung.
+              </p>
+
+              <!-- Role Selector -->
+              <div class="mt-8">
+                <div
+                  id="sim-role-tabs"
+                  role="tablist"
+                  aria-label="Pilih contoh posisi"
+                  class="inline-flex rounded-xl border border-white/12 bg-[#121215] p-1"
+                ></div>
+              </div>
+
+              <!-- Live Score Readout -->
+              <div class="mt-8 border-t border-white/10 pt-8">
+                <div class="flex items-center gap-6">
+                  <div class="relative flex h-24 w-24 shrink-0 items-center justify-center">
+                    <svg class="h-24 w-24 -rotate-90" viewBox="0 0 84 84" aria-hidden="true">
+                      <circle
+                        cx="42"
+                        cy="42"
+                        r="34"
+                        fill="none"
+                        stroke="rgba(255,255,255,0.1)"
+                        stroke-width="6"
+                      />
+                      <circle
+                        id="sim-score-ring"
+                        cx="42"
+                        cy="42"
+                        r="34"
+                        fill="none"
+                        stroke="#10b981"
+                        stroke-width="6"
+                        stroke-linecap="round"
+                        class="transition-all duration-300 ease-out"
+                      />
+                    </svg>
+                    <span id="sim-score-text" class="tabular-nums absolute text-xl font-bold text-white">
+                      0%
+                    </span>
+                  </div>
+
+                  <div>
+                    <p id="sim-role-title" class="text-sm font-medium text-zinc-400"></p>
+                    <p id="sim-met-summary" class="mt-1 text-lg font-semibold text-white"></p>
+                  </div>
+                </div>
+
+                <div
+                  id="sim-priority-box"
+                  class="mt-6 rounded-2xl border border-white/10 bg-[#121215] p-4 sm:p-5"
+                ></div>
+              </div>
+            </div>
+
+            <!-- Right Column: Interactive Skill Controls -->
+            <div class="lg:col-span-7">
+              <div class="rounded-3xl border border-white/12 bg-[#121215] p-5 sm:p-8">
+                <div class="flex items-center justify-between gap-4 border-b border-white/10 pb-5">
+                  <div>
+                    <h3 class="text-xl font-semibold text-white">Simulasi Level Penguasaan</h3>
+                    <p class="mt-1 text-sm text-zinc-400">
+                      Pilih level 0 (Belum) sampai 3 (Mahir) untuk tiap skill.
+                    </p>
+                  </div>
+                  <button
+                    id="sim-reset-btn"
+                    type="button"
+                    class="hidden inline-flex h-10 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-zinc-200 transition-colors hover:bg-white/10 hover:text-white"
+                  >
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                    Reset
+                  </button>
+                </div>
+
+                <div id="sim-skills-list" class="divide-y divide-white/10"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Workflow Feature Carousel -->
+      <section class="border-b border-white/[0.08] bg-[#09090b] text-white">
+        <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
+          <div class="max-w-3xl">
+            <h2 class="text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
+              Dari teks lowongan ke langkah belajar yang jelas.
+            </h2>
+            <p class="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg">
+              Pilih setiap tahap untuk melihat apa yang diproses sistem dan hasil yang kamu terima.
+            </p>
+          </div>
+
+          <div class="mt-12 grid gap-10 lg:grid-cols-12 lg:items-start lg:gap-14">
+            <!-- Left: Interactive Editorial Index -->
+            <div
+              id="workflow-tabs"
+              role="tablist"
+              aria-label="Tahapan alur kerja LokerLens"
+              class="divide-y divide-white/10 border-t border-b border-white/10 lg:col-span-6"
+            ></div>
+
+            <!-- Right: Live Structural Preview Panel -->
+            <div class="lg:col-span-6">
+              <div id="workflow-preview" class="rounded-3xl border border-white/12 bg-[#121215] p-6 sm:p-8"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Architectural Principles Split -->
+      <section class="border-b border-white/[0.08] bg-[#09090b]">
+        <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
+          <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+            <div class="lg:col-span-5">
+              <h2 class="text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]">
+                Dirancang untuk kejujuran skor dan kejelasan langkah belajar.
+              </h2>
+              <p class="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg">
+                LokerLens memisahkan ekstraksi skill dari perhitungan skor sehingga kamu tahu persis skill mana yang menahan kecocokanmu.
+              </p>
+            </div>
+
+            <div class="divide-y divide-white/10 border-t border-b border-white/10 lg:col-span-7">
+              <div class="flex flex-col gap-3 py-7 sm:flex-row sm:items-start sm:gap-8">
+                <span class="tabular-nums text-sm font-semibold text-emerald-400 sm:pt-1">01</span>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">Skor Terukur &amp; Objektif</h3>
+                  <p class="mt-2 text-base leading-relaxed text-zinc-400">
+                    Rumus skor memperhitungkan rasio level penguasaan kamu terhadap level minimal lowongan serta bobot wajib vs nilai tambah.
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-col gap-3 py-7 sm:flex-row sm:items-start sm:gap-8">
+                <span class="tabular-nums text-sm font-semibold text-emerald-400 sm:pt-1">02</span>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">30 Roadmap Terkurasi</h3>
+                  <p class="mt-2 text-base leading-relaxed text-zinc-400">
+                    Tidak perlu bingung mulai dari mana. Setiap gap skill teknis punya langkah belajar terstruktur dan referensi dokumentasi resmi.
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-col gap-3 py-7 sm:flex-row sm:items-start sm:gap-8">
+                <span class="tabular-nums text-sm font-semibold text-emerald-400 sm:pt-1">03</span>
+                <div>
+                  <h3 class="text-xl font-semibold text-white">Privasi Dokumen Terjaga</h3>
+                  <p class="mt-2 text-base leading-relaxed text-zinc-400">
+                    API key AI hanya berjalan di server. File CV dan gambar poster loker dibaca langsung di browser tanpa disimpan di server.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Structured Roadmap Directory -->
+      <section id="roadmaps" class="border-b border-white/[0.08] bg-[#09090b]">
+        <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
+          <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+            <div class="max-w-2xl">
+              <h2 class="text-3xl font-semibold tracking-[-0.025em] text-white sm:text-4xl">
+                Jelajahi Roadmap Skill Populer
+              </h2>
+              <p class="mt-3 text-base leading-relaxed text-zinc-400 sm:text-lg">
+                Buka langsung panduan belajar bertahap tanpa perlu analisis loker dulu.
+              </p>
+            </div>
+            <a
+              href="#roadmaps"
+              class="inline-flex h-11 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.05] px-5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+            >
+              Lihat semua 30 roadmap
+            </a>
+          </div>
+
+          <div
+            id="roadmap-grid"
+            class="mt-10 grid border-t border-l border-white/10 sm:grid-cols-2 lg:grid-cols-4"
+          ></div>
+        </div>
+      </section>
+
+      <!-- Section 6: Editorial Closing Band -->
+      <section class="bg-[#09090b]">
+        <div class="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-10 lg:py-28">
+          <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+            <div class="max-w-3xl">
+              <h2 class="text-3xl font-bold tracking-[-0.025em] text-white sm:text-5xl lg:leading-[1.08]">
+                Cek kecocokanmu dengan loker incaran sekarang.
+              </h2>
+              <p class="mt-4 text-base leading-relaxed text-zinc-400 sm:text-lg">
+                Tempel deskripsi lowongan di atas dan lihat gap skill beserta roadmap belajarnya.
+              </p>
+            </div>
+            <a
+              href="#analyzer"
+              class="inline-flex h-12 shrink-0 items-center justify-center rounded-xl bg-white px-7 text-base font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            >
+              Tempel Teks Loker
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/[0.08] bg-[#09090b] text-zinc-400">
+      <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
+        <div class="flex items-center gap-3">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 32 32"
+            width="28"
+            height="28"
+            fill="none"
+            class="text-white shrink-0"
+            aria-hidden="true"
+          >
+            <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="2.5" fill="none" />
+            <circle cx="14" cy="14" r="4" stroke="currentColor" stroke-width="1.5" fill="none" />
+            <line x1="14" y1="6" x2="14" y2="9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="14" y1="19" x2="14" y2="22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="6" y1="14" x2="9" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="19" y1="14" x2="22" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="22" y1="22" x2="29" y2="29" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <div>
+            <p class="text-sm font-semibold text-white">LokerLens</p>
+            <p class="text-xs text-zinc-400">
+              Lihat skill yang dicari loker, tahu skill mana yang perlu kamu kejar.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-6 text-xs font-medium text-zinc-400">
+          <a href="#analyzer" class="hover:text-white transition-colors">Mulai Analisis</a>
+          <a href="#roadmaps" class="hover:text-white transition-colors">Roadmap Belajar</a>
+          <a href="#analyzer" class="hover:text-white transition-colors">Profil</a>
+          <a href="./login.html" class="hover:text-white transition-colors">Masuk</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Toast Container -->
+    <div id="toast-root" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
