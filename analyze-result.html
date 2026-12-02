@@ -54,12 +54,14 @@
               Roadmap
             </a>
           </nav>
-          <a
-            href="./login.html"
-            class="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200"
-          >
-            Masuk
-          </a>
+          <div id="nav-auth-slot">
+            <a
+              href="./login.html"
+              class="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200"
+            >
+              Masuk
+            </a>
+          </div>
         </div>
 
         <button
@@ -85,7 +87,7 @@
         <a href="./roadmap.html?skill=react" class="mobile-nav-link block rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-white">
           Roadmap
         </a>
-        <div class="border-t border-white/10 pt-2">
+        <div id="mobile-auth-slot" class="border-t border-white/10 pt-2">
           <a href="./login.html" class="mobile-nav-link flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-zinc-200">
             Masuk / Daftar
           </a>
@@ -183,9 +185,12 @@
 
     <div id="toast-root" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="./js/core/config.js"></script>
     <script defer src="./js/core/constants.js"></script>
     <script defer src="./js/core/canonical-skills.js"></script>
     <script defer src="./js/core/session.js"></script>
+    <script defer src="./js/services/supabase.js"></script>
     <script defer src="./js/utils/toast.js"></script>
     <script defer src="./js/layout/navbar.js"></script>
     <script defer src="./js/pages/analyze-result.js"></script>

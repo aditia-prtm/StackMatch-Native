@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id" class="antialiased">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profil Saya | LokerLens</title>
+    <meta
+      name="description"
+      content="Kelola akun, daftar skill tersimpan, dan progres roadmap kamu di LokerLens."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+        --font-display: "Bricolage Grotesque", "DM Sans", system-ui, sans-serif;
+      }
+    </style>
+    <link rel="stylesheet" href="./css/main.css" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#09090b] text-white font-sans">
+    <!-- Navbar -->
+    <header class="fixed inset-x-0 top-0 z-40 border-b border-white/[0.08] bg-[#09090b]/80 text-white backdrop-blur-md">
+      <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-10">
+        <a href="./index.html" class="flex items-center gap-2.5 rounded-lg text-lg font-bold tracking-tight text-white">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" fill="none" class="text-white" aria-hidden="true">
+            <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="2.5" fill="none" />
+            <circle cx="14" cy="14" r="4" stroke="currentColor" stroke-width="1.5" fill="none" />
+            <line x1="14" y1="6" x2="14" y2="9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="14" y1="19" x2="14" y2="22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="6" y1="14" x2="9" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="19" y1="14" x2="22" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="22" y1="22" x2="29" y2="29" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <span>LokerLens</span>
+        </a>
+
+        <div class="hidden md:flex items-center gap-2.5">
+          <nav aria-label="Navigasi utama" class="flex items-center gap-1">
+            <a href="./roadmap.html?skill=react" class="inline-flex h-10 items-center rounded-lg px-3.5 text-sm font-medium text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white">
+              Roadmap
+            </a>
+          </nav>
+          <div id="nav-auth-slot">
+            <a href="./login.html" class="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200">
+              Masuk
+            </a>
+          </div>
+        </div>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigasi" aria-expanded="false" class="md:hidden flex h-11 w-11 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white">
+          <svg id="mobile-icon-open" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+          <svg id="mobile-icon-close" class="hidden h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="mobile-drawer" class="hidden md:hidden space-y-1 border-t border-white/10 bg-[#09090b] px-4 py-3 text-white">
+        <a href="./roadmap.html?skill=react" class="mobile-nav-link block rounded-lg px-3 py-2.5 text-sm font-medium text-zinc-400 hover:bg-white/[0.06] hover:text-white">
+          Roadmap
+        </a>
+        <div id="mobile-auth-slot" class="border-t border-white/10 pt-2">
+          <a href="./login.html" class="mobile-nav-link flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-zinc-200">
+            Masuk / Daftar
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 bg-[#09090b] text-white">
+      <div class="mx-auto max-w-7xl px-4 pt-28 pb-16 sm:px-6 sm:pt-32 lg:px-10">
+        <div id="profile-root" class="space-y-8">
+          <div class="rounded-2xl border border-white/12 bg-[#141417] p-6 text-sm text-zinc-400">
+            Memuat profil...
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/[0.08] bg-[#09090b] text-zinc-400">
+      <div class="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-10">
+        <div class="flex items-center gap-3">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" fill="none" class="text-white shrink-0" aria-hidden="true">
+            <circle cx="14" cy="14" r="10.5" stroke="currentColor" stroke-width="2.5" fill="none" />
+            <circle cx="14" cy="14" r="4" stroke="currentColor" stroke-width="1.5" fill="none" />
+            <line x1="14" y1="6" x2="14" y2="9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="14" y1="19" x2="14" y2="22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="6" y1="14" x2="9" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="19" y1="14" x2="22" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <line x1="22" y1="22" x2="29" y2="29" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+          </svg>
+          <div>
+            <p class="text-sm font-semibold text-white">LokerLens</p>
+            <p class="text-xs text-zinc-400">Lihat skill yang dicari loker, tahu skill mana yang perlu kamu kejar.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-6 text-xs font-medium text-zinc-400">
+          <a href="./index.html#analyzer" class="hover:text-white transition-colors">Mulai Analisis</a>
+          <a href="./roadmap.html?skill=react" class="hover:text-white transition-colors">Roadmap Belajar</a>
+          <a href="./profile.html" class="hover:text-white transition-colors">Profil</a>
+        </div>
+      </div>
+    </footer>
+
+    <div id="toast-root" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="./js/core/config.js"></script>
+    <script defer src="./js/core/constants.js"></script>
+    <script defer src="./js/core/canonical-skills.js"></script>
+    <script defer src="./js/data/roadmaps.js"></script>
+    <script defer src="./js/services/supabase.js"></script>
+    <script defer src="./js/utils/toast.js"></script>
+    <script defer src="./js/layout/navbar.js"></script>
+    <script defer src="./js/pages/profile.js"></script>
+    <script defer src="./js/main.js"></script>
+  </body>
+</html>

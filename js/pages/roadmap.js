@@ -77,6 +77,23 @@ window.LokerLens.initRoadmapPage = function initRoadmapPage() {
   }
 
   let completedIds = loadProgress();
+  let currentUser = null;
+  const sb = window.LokerLens.services?.getSupabase?.();
+
+  (async () => {
+    if (!sb) return;
+    currentUser = await window.LokerLens.services?.getCurrentUser?.();
+    if (!currentUser) return;
+    const { data: rows } = await sb
+      .from("roadmap_progress")
+      .select("step_id")
+      .eq("user_id", currentUser.id)
+      .eq("skill_name", canonical.name);
+    if (rows) {
+      completedIds = new Set(rows.map((r) => r.step_id));
+      renderSteps();
+    }
+  })();
 
   function renderSteps() {
     const steps = roadmap.steps || [];
@@ -166,16 +183,33 @@ window.LokerLens.initRoadmapPage = function initRoadmapPage() {
       </div>`;
 
     stepsRoot.querySelectorAll("button[data-step-toggle]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         const stepId = btn.getAttribute("data-step-toggle");
         if (!stepId) return;
-        if (completedIds.has(stepId)) {
+        const wasDone = completedIds.has(stepId);
+        if (wasDone) {
           completedIds.delete(stepId);
         } else {
           completedIds.add(stepId);
         }
         saveProgress(completedIds);
         renderSteps();
+
+        if (sb && currentUser) {
+          if (wasDone) {
+            await sb
+              .from("roadmap_progress")
+              .delete()
+              .eq("user_id", currentUser.id)
+              .eq("skill_name", canonical.name)
+              .eq("step_id", stepId);
+          } else {
+            await sb.from("roadmap_progress").upsert(
+              { user_id: currentUser.id, skill_name: canonical.name, step_id: stepId },
+              { onConflict: "user_id,skill_name,step_id", ignoreDuplicates: true }
+            );
+          }
+        }
       });
     });
   }

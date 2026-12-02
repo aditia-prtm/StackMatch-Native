@@ -20,6 +20,32 @@ window.LokerLens.initAnalyzeSkillsPage = function initAnalyzeSkillsPage() {
   if (jobTitleEl) jobTitleEl.textContent = session.extraction.jobTitle;
   if (totalCountEl) totalCountEl.textContent = String(session.extraction.skills.length);
 
+  // Auto-prefill from user_skills in Supabase if logged in
+  (async () => {
+    const sb = window.LokerLens.services?.getSupabase?.();
+    const user = await window.LokerLens.services?.getCurrentUser?.();
+    if (!sb || !user) return;
+    const { data: savedRows } = await sb
+      .from("user_skills")
+      .select("skill_name, level")
+      .eq("user_id", user.id);
+    if (!savedRows || savedRows.length === 0) return;
+
+    const savedMap = new Map(savedRows.map((r) => [r.skill_name, r.level]));
+    let prefilled = 0;
+    for (const s of session.extraction.skills) {
+      if ((session.userLevels[s.name] ?? 0) === 0 && savedMap.has(s.name)) {
+        session.userLevels[s.name] = savedMap.get(s.name);
+        prefilled++;
+      }
+    }
+    if (prefilled > 0) {
+      core.saveAnalyzeSession(session);
+      window.LokerLens.showToast?.(`${prefilled} skill otomatis diisi dari profil skill tersimpan.`);
+      render();
+    }
+  })();
+
   function render() {
     const skills = session.extraction.skills;
     const userLevels = session.userLevels || {};

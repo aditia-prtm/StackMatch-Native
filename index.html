@@ -66,17 +66,19 @@
               Roadmap
             </a>
           </nav>
-          <a
-            href="./login.html"
-            class="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
-          >
-            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
-              <polyline points="10 17 15 12 10 7" />
-              <line x1="15" y1="12" x2="3" y2="12" />
-            </svg>
-            Masuk
-          </a>
+          <div id="nav-auth-slot">
+            <a
+              href="./login.html"
+              class="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                <polyline points="10 17 15 12 10 7" />
+                <line x1="15" y1="12" x2="3" y2="12" />
+              </svg>
+              Masuk
+            </a>
+          </div>
         </div>
 
         <!-- Mobile Menu Toggle -->
@@ -110,7 +112,7 @@
         >
           Roadmap
         </a>
-        <div class="border-t border-white/10 pt-2">
+        <div id="mobile-auth-slot" class="border-t border-white/10 pt-2">
           <a
             href="./login.html"
             class="mobile-nav-link flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
@@ -559,9 +561,12 @@
     <!-- Toast Container -->
     <div id="toast-root" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="./js/core/config.js"></script>
     <script defer src="./js/core/constants.js"></script>
     <script defer src="./js/core/canonical-skills.js"></script>
     <script defer src="./js/core/session.js"></script>
+    <script defer src="./js/services/supabase.js"></script>
     <script defer src="./js/data/constants.js"></script>
     <script defer src="./js/data/marquee.js"></script>
     <script defer src="./js/data/simulator.js"></script>

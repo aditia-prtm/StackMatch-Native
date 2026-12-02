@@ -2,6 +2,9 @@ window.LokerLens = window.LokerLens || {};
 
 window.LokerLens.initAuthPage = function initAuthPage() {
   const showToast = window.LokerLens.showToast;
+  const sb = window.LokerLens.services?.getSupabase?.();
+  const configured = window.LokerLens.services?.isSupabaseConfigured?.() ?? false;
+
   const tabLogin = document.getElementById("auth-tab-login");
   const tabRegister = document.getElementById("auth-tab-register");
   const loginForm = document.getElementById("login-form");
@@ -10,8 +13,17 @@ window.LokerLens.initAuthPage = function initAuthPage() {
   const subheading = document.getElementById("auth-subheading");
   const loginError = document.getElementById("login-error");
   const registerError = document.getElementById("register-error");
+  const setupNotice = document.getElementById("auth-setup-notice");
 
   if (!tabLogin || !tabRegister || !loginForm || !registerForm) return;
+
+  if (!configured && setupNotice) {
+    setupNotice.classList.remove("hidden");
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const nextRaw = params.get("next") || "./profile.html";
+  const nextPath = nextRaw.startsWith("./") || nextRaw.startsWith("/") ? nextRaw : "./profile.html";
 
   function switchAuthTab(mode) {
     const isLogin = mode === "login";
@@ -55,23 +67,71 @@ window.LokerLens.initAuthPage = function initAuthPage() {
     });
   });
 
-  loginForm.addEventListener("submit", (e) => {
+  loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     loginError?.classList.add("hidden");
-    showToast("Tampilan login berhasil disubmit (mode tampilan native).");
+
+    if (!sb) {
+      if (loginError) {
+        loginError.textContent = "Supabase belum dikonfigurasi di js/core/config.js.";
+        loginError.classList.remove("hidden");
+      }
+      return;
+    }
+
+    const email = document.getElementById("login-email")?.value.trim() || "";
+    const password = document.getElementById("login-password")?.value || "";
+
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      if (loginError) {
+        loginError.textContent = "Email atau password salah. Silakan periksa kembali.";
+        loginError.classList.remove("hidden");
+      }
+      return;
+    }
+
+    showToast("Berhasil masuk!");
+    window.location.href = nextPath;
   });
 
-  registerForm.addEventListener("submit", (e) => {
+  registerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const pwInput = document.getElementById("register-password");
-    if (pwInput && pwInput.value.length < 6) {
+    registerError?.classList.add("hidden");
+
+    const email = document.getElementById("register-email")?.value.trim() || "";
+    const password = document.getElementById("register-password")?.value || "";
+
+    if (password.length < 6) {
       if (registerError) {
         registerError.textContent = "Password minimal 6 karakter.";
         registerError.classList.remove("hidden");
       }
       return;
     }
-    registerError?.classList.add("hidden");
-    showToast("Tampilan pendaftaran berhasil disubmit (mode tampilan native).");
+
+    if (!sb) {
+      if (registerError) {
+        registerError.textContent = "Supabase belum dikonfigurasi di js/core/config.js.";
+        registerError.classList.remove("hidden");
+      }
+      return;
+    }
+
+    const { data, error } = await sb.auth.signUp({ email, password });
+    if (error) {
+      if (registerError) {
+        registerError.textContent = error.message;
+        registerError.classList.remove("hidden");
+      }
+      return;
+    }
+
+    if (data?.session) {
+      showToast("Akun berhasil dibuat!");
+      window.location.href = nextPath;
+    } else {
+      showToast("Cek email kamu untuk konfirmasi pendaftaran.");
+    }
   });
 };

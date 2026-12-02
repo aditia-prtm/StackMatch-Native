@@ -88,6 +88,46 @@ window.LokerLens.initAnalyzeResultPage = function initAnalyzeResultPage() {
     window.location.href = "./index.html#analyzer";
   });
 
+  // Auto-save analysis to Supabase if logged in and not yet saved
+  (async () => {
+    const sb = window.LokerLens.services?.getSupabase?.();
+    const user = await window.LokerLens.services?.getCurrentUser?.();
+    if (!sb || !user || session.savedRunId === session.runId) return;
+
+    const { data: inserted, error: insertError } = await sb
+      .from("analyses")
+      .insert({
+        user_id: user.id,
+        job_title: extraction.jobTitle,
+        job_text: (session.jobText || "").trim(),
+        score: result.score,
+        explanation: mockExplanation,
+      })
+      .select("id")
+      .single();
+
+    if (insertError || !inserted) return;
+
+    const rows = extraction.skills.map((s) => ({
+      analysis_id: inserted.id,
+      skill_name: s.name,
+      category: s.category,
+      importance: s.importance,
+      min_level: s.minLevel,
+      user_level: session.userLevels[s.name] ?? 0,
+    }));
+
+    if (rows.length > 0) {
+      await sb.from("analysis_skills").insert(rows);
+    }
+
+    const latest = core.loadAnalyzeSession();
+    if (latest) {
+      core.saveAnalyzeSession({ ...latest, savedRunId: latest.runId });
+    }
+    window.LokerLens.showToast?.("Hasil analisis tersimpan ke Profil.");
+  })();
+
   const gapsCountEl = document.getElementById("gaps-count");
   const matchedCountEl = document.getElementById("matched-count");
   const gapsRoot = document.getElementById("gaps-list-root");

@@ -10,4 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   ll.initAnalyzeSkillsPage?.();
   ll.initAnalyzeResultPage?.();
   ll.initRoadmapPage?.();
+  ll.initProfilePage?.();
+  ll.initRiwayatPage?.();
+  ll.initRiwayatDetailPage?.();
 });
