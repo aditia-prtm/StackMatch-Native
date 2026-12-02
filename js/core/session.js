@@ -1,8 +1,8 @@
-window.LokerLens = window.LokerLens || {};
-window.LokerLens.core = window.LokerLens.core || {};
+window.StackMatch = window.StackMatch || {};
+window.StackMatch.core = window.StackMatch.core || {};
 
 (() => {
-  const STORAGE_KEY = "lokerlens_analyze_session_v1";
+  const STORAGE_KEY = "StackMatch_analyze_session_v1";
 
   function loadAnalyzeSession() {
     if (typeof window === "undefined") return null;
@@ -44,8 +44,8 @@ window.LokerLens.core = window.LokerLens.core || {};
     return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
   }
 
-  window.LokerLens.core.loadAnalyzeSession = loadAnalyzeSession;
-  window.LokerLens.core.saveAnalyzeSession = saveAnalyzeSession;
-  window.LokerLens.core.clearAnalyzeSession = clearAnalyzeSession;
-  window.LokerLens.core.createRunId = createRunId;
+  window.StackMatch.core.loadAnalyzeSession = loadAnalyzeSession;
+  window.StackMatch.core.saveAnalyzeSession = saveAnalyzeSession;
+  window.StackMatch.core.clearAnalyzeSession = clearAnalyzeSession;
+  window.StackMatch.core.createRunId = createRunId;
 })();

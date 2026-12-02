@@ -1,5 +1,5 @@
-﻿window.LokerLens = window.LokerLens || {};
-window.LokerLens.core = window.LokerLens.core || {};
+window.StackMatch = window.StackMatch || {};
+window.StackMatch.core = window.StackMatch.core || {};
 
 (() => {
   const ROADMAPS = {
@@ -313,8 +313,8 @@ window.LokerLens.core = window.LokerLens.core || {};
     return Object.keys(ROADMAPS);
   }
 
-  window.LokerLens.roadmaps = ROADMAPS;
-  window.LokerLens.core.getRoadmap = getRoadmap;
-  window.LokerLens.core.getAllRoadmapSkills = getAllRoadmapSkills;
+  window.StackMatch.roadmaps = ROADMAPS;
+  window.StackMatch.core.getRoadmap = getRoadmap;
+  window.StackMatch.core.getAllRoadmapSkills = getAllRoadmapSkills;
 })();
 

@@ -1,6 +1,6 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.showToast = function showToast(messageOrOpts, toneArg = "success") {
+window.StackMatch.showToast = function showToast(messageOrOpts, toneArg = "success") {
   const root = document.getElementById("toast-root");
   if (!root) return;
 

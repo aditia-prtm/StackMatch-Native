@@ -1,8 +1,8 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.initScoreSimulator = function initScoreSimulator() {
-  const { LEVEL_LABELS } = window.LokerLens.constants;
-  const SAMPLE_ROLES = window.LokerLens.sampleRoles || [];
+window.StackMatch.initScoreSimulator = function initScoreSimulator() {
+  const { LEVEL_LABELS } = window.StackMatch.constants;
+  const SAMPLE_ROLES = window.StackMatch.sampleRoles || [];
 
   const roleTabsEl = document.getElementById("sim-role-tabs");
   const scoreRingEl = document.getElementById("sim-score-ring");

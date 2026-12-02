@@ -1,6 +1,6 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.marqueeRows = [
+window.StackMatch.marqueeRows = [
   {
     direction: "left",
     duration: 92,

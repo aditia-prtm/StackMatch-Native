@@ -1,5 +1,5 @@
-window.LokerLens = window.LokerLens || {};
-window.LokerLens.core = window.LokerLens.core || {};
+window.StackMatch = window.StackMatch || {};
+window.StackMatch.core = window.StackMatch.core || {};
 
 (() => {
   const CANONICAL_SKILLS = [
@@ -142,9 +142,9 @@ window.LokerLens.core = window.LokerLens.core || {};
     );
   }
 
-  window.LokerLens.core.CANONICAL_SKILLS = CANONICAL_SKILLS;
-  window.LokerLens.core.CANONICAL_SKILL_NAMES = CANONICAL_SKILLS.map((s) => s.name);
-  window.LokerLens.core.findCanonicalSkill = findCanonicalSkill;
-  window.LokerLens.core.skillSlug = skillSlug;
-  window.LokerLens.core.findCanonicalSkillBySlug = findCanonicalSkillBySlug;
+  window.StackMatch.core.CANONICAL_SKILLS = CANONICAL_SKILLS;
+  window.StackMatch.core.CANONICAL_SKILL_NAMES = CANONICAL_SKILLS.map((s) => s.name);
+  window.StackMatch.core.findCanonicalSkill = findCanonicalSkill;
+  window.StackMatch.core.skillSlug = skillSlug;
+  window.StackMatch.core.findCanonicalSkillBySlug = findCanonicalSkillBySlug;
 })();

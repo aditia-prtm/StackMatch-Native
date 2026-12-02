@@ -1,7 +1,7 @@
-window.LokerLens = window.LokerLens || {};
-window.LokerLens.core = window.LokerLens.core || {};
+window.StackMatch = window.StackMatch || {};
+window.StackMatch.core = window.StackMatch.core || {};
 
-window.LokerLens.core.constants = {
+window.StackMatch.core.constants = {
   JOB_TEXT_MIN_LENGTH: 50,
   JOB_TEXT_MAX_LENGTH: 8000,
   CV_TEXT_MIN_LENGTH: 50,

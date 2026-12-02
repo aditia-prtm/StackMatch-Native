@@ -1,8 +1,8 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
-  const { JOB_TEXT_MIN_LENGTH, JOB_TEXT_MAX_LENGTH, SAMPLE_JOB_TEXT } = window.LokerLens.constants;
-  const showToast = window.LokerLens.showToast;
+window.StackMatch.initJobAnalyzer = function initJobAnalyzer() {
+  const { JOB_TEXT_MIN_LENGTH, JOB_TEXT_MAX_LENGTH, SAMPLE_JOB_TEXT } = window.StackMatch.constants;
+  const showToast = window.StackMatch.showToast;
 
   const form = document.getElementById("job-analyzer-form");
   const modeBadge = document.getElementById("mode-badge");
@@ -36,7 +36,7 @@ window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
     imageTabLockIcon?.classList.toggle("hidden", isLoggedIn);
   }
 
-  const sb = window.LokerLens.services?.getSupabase?.();
+  const sb = window.StackMatch.services?.getSupabase?.();
   if (sb) {
     sb.auth.getUser().then(({ data }) => {
       isLoggedIn = Boolean(data?.user);
@@ -147,7 +147,7 @@ window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
     const ocrPct = document.getElementById("ocr-progress-pct");
     const ocrBar = document.getElementById("ocr-progress-bar");
     const dropzone = document.getElementById("image-dropzone");
-    const fileParser = window.LokerLens.services?.fileParser;
+    const fileParser = window.StackMatch.services?.fileParser;
 
     if (!fileParser?.extractTextFromImage) {
       showToast("Preview gambar dimuat.");
@@ -208,9 +208,9 @@ window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
 
     setInputError(null);
 
-    const core = window.LokerLens.core;
-    const ai = window.LokerLens.services?.ai;
-    const isAiConfigured = window.LokerLens.services?.isAiConfigured?.() ?? false;
+    const core = window.StackMatch.core;
+    const ai = window.StackMatch.services?.ai;
+    const isAiConfigured = window.StackMatch.services?.isAiConfigured?.() ?? false;
 
     const originalSubmitHtml = submitBtn?.innerHTML;
     if (submitBtn) {
@@ -292,7 +292,7 @@ window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
     }
   });
 
-  const existingSession = window.LokerLens.core?.loadAnalyzeSession?.();
+  const existingSession = window.StackMatch.core?.loadAnalyzeSession?.();
   if (existingSession?.jobText && !textarea.value) {
     textarea.value = existingSession.jobText;
   }

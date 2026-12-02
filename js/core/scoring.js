@@ -1,5 +1,5 @@
-window.LokerLens = window.LokerLens || {};
-window.LokerLens.core = window.LokerLens.core || {};
+window.StackMatch = window.StackMatch || {};
+window.StackMatch.core = window.StackMatch.core || {};
 
 (() => {
   function calcMatch(skills, userLevels) {
@@ -7,8 +7,8 @@ window.LokerLens.core = window.LokerLens.core || {};
       return { score: 0, matched: [], gaps: [] };
     }
 
-    const { IMPORTANCE_WEIGHTS } = window.LokerLens.core.constants;
-    const findCanonicalSkill = window.LokerLens.core.findCanonicalSkill;
+    const { IMPORTANCE_WEIGHTS } = window.StackMatch.core.constants;
+    const findCanonicalSkill = window.StackMatch.core.findCanonicalSkill;
 
     let weightedSum = 0;
     let totalWeight = 0;
@@ -54,5 +54,5 @@ window.LokerLens.core = window.LokerLens.core || {};
     return { score, matched, gaps };
   }
 
-  window.LokerLens.core.calcMatch = calcMatch;
+  window.StackMatch.core.calcMatch = calcMatch;
 })();

@@ -1,8 +1,8 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.renderMarqueeBackdrop = function renderMarqueeBackdrop() {
+window.StackMatch.renderMarqueeBackdrop = function renderMarqueeBackdrop() {
   const container = document.getElementById("marquee-rows");
-  const rows = window.LokerLens.marqueeRows || [];
+  const rows = window.StackMatch.marqueeRows || [];
   if (!container || !rows.length) return;
 
   container.innerHTML = rows

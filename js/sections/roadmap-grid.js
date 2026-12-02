@@ -1,7 +1,7 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.renderRoadmapsGrid = function renderRoadmapsGrid() {
-  const FEATURED_ROADMAPS = window.LokerLens.featuredRoadmaps || [];
+window.StackMatch.renderRoadmapsGrid = function renderRoadmapsGrid() {
+  const FEATURED_ROADMAPS = window.StackMatch.featuredRoadmaps || [];
   const gridEl = document.getElementById("roadmap-grid");
   if (!gridEl || !FEATURED_ROADMAPS.length) return;
 

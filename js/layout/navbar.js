@@ -1,6 +1,6 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.initMobileNav = function initMobileNav() {
+window.StackMatch.initMobileNav = function initMobileNav() {
   const btn = document.getElementById("mobile-menu-btn");
   const drawer = document.getElementById("mobile-drawer");
   const iconOpen = document.getElementById("mobile-icon-open");
@@ -24,7 +24,7 @@ window.LokerLens.initMobileNav = function initMobileNav() {
   }
 
   // Dynamic Auth State in Navbar (when Supabase is configured)
-  const sb = window.LokerLens.services?.getSupabase?.();
+  const sb = window.StackMatch.services?.getSupabase?.();
   if (!sb) return;
 
   const desktopAuth = document.getElementById("nav-auth-slot");

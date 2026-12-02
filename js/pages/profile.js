@@ -1,12 +1,12 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.initProfilePage = async function initProfilePage() {
+window.StackMatch.initProfilePage = async function initProfilePage() {
   const root = document.getElementById("profile-root");
   if (!root) return;
 
-  const sb = window.LokerLens.services?.getSupabase?.();
-  const showToast = window.LokerLens.showToast;
-  const core = window.LokerLens.core;
+  const sb = window.StackMatch.services?.getSupabase?.();
+  const showToast = window.StackMatch.showToast;
+  const core = window.StackMatch.core;
 
   if (!sb) {
     root.innerHTML = `
@@ -18,7 +18,7 @@ window.LokerLens.initProfilePage = async function initProfilePage() {
     return;
   }
 
-  const user = await window.LokerLens.services.getCurrentUser();
+  const user = await window.StackMatch.services.getCurrentUser();
   if (!user) {
     window.location.replace("./login.html?next=./profile.html");
     return;

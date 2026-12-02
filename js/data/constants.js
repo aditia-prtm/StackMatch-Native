@@ -1,6 +1,6 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.constants = {
+window.StackMatch.constants = {
   JOB_TEXT_MIN_LENGTH: 50,
   JOB_TEXT_MAX_LENGTH: 8000,
   SAMPLE_JOB_TEXT: `Lowongan: Junior Frontend Developer

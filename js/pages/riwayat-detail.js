@@ -1,11 +1,11 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.initRiwayatDetailPage = async function initRiwayatDetailPage() {
+window.StackMatch.initRiwayatDetailPage = async function initRiwayatDetailPage() {
   const root = document.getElementById("riwayat-detail-root");
   if (!root) return;
 
-  const sb = window.LokerLens.services?.getSupabase?.();
-  const core = window.LokerLens.core;
+  const sb = window.StackMatch.services?.getSupabase?.();
+  const core = window.StackMatch.core;
   const { LEVEL_LABELS, IMPORTANCE_LABELS, getScoreInterpretation } = core.constants;
 
   if (!sb) {
@@ -16,7 +16,7 @@ window.LokerLens.initRiwayatDetailPage = async function initRiwayatDetailPage() 
     return;
   }
 
-  const user = await window.LokerLens.services.getCurrentUser();
+  const user = await window.StackMatch.services.getCurrentUser();
   const id = new URLSearchParams(window.location.search).get("id");
   if (!user) {
     window.location.replace(`./login.html?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);

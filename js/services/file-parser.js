@@ -1,5 +1,5 @@
-window.LokerLens = window.LokerLens || {};
-window.LokerLens.services = window.LokerLens.services || {};
+window.StackMatch = window.StackMatch || {};
+window.StackMatch.services = window.StackMatch.services || {};
 
 (() => {
   const loadedScripts = new Map();
@@ -75,7 +75,7 @@ window.LokerLens.services = window.LokerLens.services || {};
     return String(result?.value || "").trim();
   }
 
-  window.LokerLens.services.fileParser = {
+  window.StackMatch.services.fileParser = {
     extractTextFromImage,
     parsePdfFile,
     parseDocxFile,

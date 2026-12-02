@@ -1,11 +1,11 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.initRoadmapPage = function initRoadmapPage() {
+window.StackMatch.initRoadmapPage = function initRoadmapPage() {
   const dirEl = document.getElementById("roadmap-directory");
   const stepsRoot = document.getElementById("roadmap-steps-root");
   if (!dirEl || !stepsRoot) return;
 
-  const core = window.LokerLens.core;
+  const core = window.StackMatch.core;
   const params = new URLSearchParams(window.location.search);
   const slug = params.get("skill") || "react";
   const canonical = core.findCanonicalSkillBySlug(slug) || core.findCanonicalSkill("React");
@@ -15,7 +15,7 @@ window.LokerLens.initRoadmapPage = function initRoadmapPage() {
   const roadmap = core.getRoadmap(canonical.name);
   const allSkills = core.getAllRoadmapSkills();
 
-  document.title = `${roadmap ? roadmap.title : canonical.name} | LokerLens`;
+  document.title = `${roadmap ? roadmap.title : canonical.name} | StackMatch`;
 
   const titleEl = document.getElementById("roadmap-title");
   const summaryEl = document.getElementById("roadmap-summary");
@@ -56,12 +56,12 @@ window.LokerLens.initRoadmapPage = function initRoadmapPage() {
 
   let completedIds = new Set();
   let currentUser = null;
-  const sb = window.LokerLens.services?.getSupabase?.();
-  const showToast = window.LokerLens.showToast;
+  const sb = window.StackMatch.services?.getSupabase?.();
+  const showToast = window.StackMatch.showToast;
 
   (async () => {
     if (!sb) return;
-    currentUser = await window.LokerLens.services?.getCurrentUser?.();
+    currentUser = await window.StackMatch.services?.getCurrentUser?.();
     if (!currentUser) return;
     const { data: rows } = await sb
       .from("roadmap_progress")

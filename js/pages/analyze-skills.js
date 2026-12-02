@@ -1,10 +1,10 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.initAnalyzeSkillsPage = function initAnalyzeSkillsPage() {
+window.StackMatch.initAnalyzeSkillsPage = function initAnalyzeSkillsPage() {
   const container = document.getElementById("skills-list-container");
   if (!container) return;
 
-  const core = window.LokerLens.core;
+  const core = window.StackMatch.core;
   const { LEVEL_LABELS, LEVEL_DESCRIPTIONS, IMPORTANCE_LABELS, CATEGORY_LABELS } = core.constants;
 
   let session = core.loadAnalyzeSession();
@@ -22,8 +22,8 @@ window.LokerLens.initAnalyzeSkillsPage = function initAnalyzeSkillsPage() {
 
   // Auto-prefill from user_skills & unlock CV/Save actions when logged in
   (async () => {
-    const sb = window.LokerLens.services?.getSupabase?.();
-    const user = await window.LokerLens.services?.getCurrentUser?.();
+    const sb = window.StackMatch.services?.getSupabase?.();
+    const user = await window.StackMatch.services?.getCurrentUser?.();
     if (!sb || !user) return;
 
     const cvLoginLink = document.getElementById("cv-login-link");
@@ -51,9 +51,9 @@ window.LokerLens.initAnalyzeSkillsPage = function initAnalyzeSkillsPage() {
       const { error } = await sb.from("user_skills").upsert(rows, { onConflict: "user_id,skill_name" });
       saveProfileBtn.disabled = false;
       if (error) {
-        window.LokerLens.showToast?.("Gagal menyimpan skill ke profil.", "error");
+        window.StackMatch.showToast?.("Gagal menyimpan skill ke profil.", "error");
       } else {
-        window.LokerLens.showToast?.(`${rows.length} skill disimpan ke profil.`);
+        window.StackMatch.showToast?.(`${rows.length} skill disimpan ke profil.`);
       }
     });
 
@@ -73,7 +73,7 @@ window.LokerLens.initAnalyzeSkillsPage = function initAnalyzeSkillsPage() {
     }
     if (prefilled > 0) {
       core.saveAnalyzeSession(session);
-      window.LokerLens.showToast?.(`${prefilled} skill otomatis diisi dari profil skill tersimpan.`);
+      window.StackMatch.showToast?.(`${prefilled} skill otomatis diisi dari profil skill tersimpan.`);
       render();
     }
   })();
@@ -95,8 +95,8 @@ window.LokerLens.initAnalyzeSkillsPage = function initAnalyzeSkillsPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const parser = window.LokerLens.services?.fileParser;
-    const ai = window.LokerLens.services?.ai;
+    const parser = window.StackMatch.services?.fileParser;
+    const ai = window.StackMatch.services?.ai;
     const { CV_TEXT_MIN_LENGTH, CV_TEXT_MAX_LENGTH } = core.constants;
 
     if (cvStatus) {
@@ -123,7 +123,7 @@ window.LokerLens.initAnalyzeSkillsPage = function initAnalyzeSkillsPage() {
       const trimmedCv = cvText.slice(0, CV_TEXT_MAX_LENGTH);
       let cvSkills = [];
 
-      if (window.LokerLens.services?.isAiConfigured?.() && ai?.extractCv) {
+      if (window.StackMatch.services?.isAiConfigured?.() && ai?.extractCv) {
         if (cvStatus) cvStatus.textContent = "Mengekstrak skill dari CV dengan AI...";
         cvSkills = await ai.extractCv(trimmedCv);
       } else {
@@ -145,7 +145,7 @@ window.LokerLens.initAnalyzeSkillsPage = function initAnalyzeSkillsPage() {
       core.saveAnalyzeSession(session);
       render();
       cvModal?.classList.add("hidden");
-      window.LokerLens.showToast?.(
+      window.StackMatch.showToast?.(
         matchedCount > 0
           ? `${matchedCount} skill di checklist terisi otomatis dari CV.`
           : `CV terbaca (${cvSkills.length} skill), namun belum ada yang cocok dengan lowongan ini.`

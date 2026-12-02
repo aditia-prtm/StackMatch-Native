@@ -1,17 +1,17 @@
-window.LokerLens = window.LokerLens || {};
-window.LokerLens.services = window.LokerLens.services || {};
+window.StackMatch = window.StackMatch || {};
+window.StackMatch.services = window.StackMatch.services || {};
 
 (() => {
   const GROQ_ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
   const DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b";
 
   function getAiBaseUrl() {
-    const raw = window.LokerLens.config?.AI_API_BASE_URL || "";
+    const raw = window.StackMatch.config?.AI_API_BASE_URL || "";
     return raw.replace(/\/+$/, "");
   }
 
   function getDirectGroqKey() {
-    return (window.LokerLens.config?.GROQ_API_KEY || "").trim();
+    return (window.StackMatch.config?.GROQ_API_KEY || "").trim();
   }
 
   function isAiConfigured() {
@@ -30,7 +30,7 @@ window.LokerLens.services = window.LokerLens.services || {};
 
   async function callGroqDirect(systemPrompt, userPrompt, temperature = 0, maxTokens = 4096) {
     const apiKey = getDirectGroqKey();
-    const model = window.LokerLens.config?.GROQ_MODEL || DEFAULT_GROQ_MODEL;
+    const model = window.StackMatch.config?.GROQ_MODEL || DEFAULT_GROQ_MODEL;
 
     const sendReq = async (useJsonFormat) => {
       const body = {
@@ -85,7 +85,7 @@ window.LokerLens.services = window.LokerLens.services || {};
   async function postJson(endpoint, body) {
     const baseUrl = getAiBaseUrl();
     const headers = { "Content-Type": "application/json" };
-    const sb = window.LokerLens.services?.getSupabase?.();
+    const sb = window.StackMatch.services?.getSupabase?.();
     if (sb) {
       try {
         const { data } = await sb.auth.getSession();
@@ -116,7 +116,7 @@ window.LokerLens.services = window.LokerLens.services || {};
   async function extractSkills(jobText) {
     if (!isAiConfigured()) return null;
 
-    const skillList = (window.LokerLens.core?.CANONICAL_SKILL_NAMES || []).join(", ");
+    const skillList = (window.StackMatch.core?.CANONICAL_SKILL_NAMES || []).join(", ");
     const systemPrompt = `Kamu adalah asisten ekstraksi skill lowongan kerja yang presisi.
 Tugasmu membaca teks lowongan kerja dan mengembalikan JSON valid SAJA tanpa markdown atau teks tambahan.
 Aturan ketat:
@@ -134,7 +134,7 @@ Aturan ketat:
       const raw = getAiBaseUrl()
         ? await postJson("/extract-skills", { jobText })
         : await callGroqDirect(systemPrompt, userPrompt);
-      validated = window.LokerLens.core.validateExtraction(raw);
+      validated = window.StackMatch.core.validateExtraction(raw);
       if (validated) break;
     }
 
@@ -152,7 +152,7 @@ Aturan ketat:
       throw new Error("GROQ_API_KEY belum diisi di js/core/config.js.");
     }
 
-    const skillList = (window.LokerLens.core?.CANONICAL_SKILL_NAMES || []).join(", ");
+    const skillList = (window.StackMatch.core?.CANONICAL_SKILL_NAMES || []).join(", ");
     const systemPrompt = `Kamu adalah asisten pembaca CV yang presisi.
 Kembalikan JSON valid SAJA tanpa markdown.
 Pilih HANYA nama skill yang persis ada di daftar kanonik berikut:
@@ -165,7 +165,7 @@ Format JSON: { "skills": [{ "name": "JavaScript", "level": 3 }] }`;
       const raw = getAiBaseUrl()
         ? await postJson("/extract-cv", { cvText })
         : await callGroqDirect(systemPrompt, userPrompt);
-      skills = window.LokerLens.core.validateCvExtraction(raw);
+      skills = window.StackMatch.core.validateCvExtraction(raw);
       if (skills) break;
     }
 
@@ -196,8 +196,8 @@ JANGAN mengubah angka skor. Kembalikan JSON valid saja: { "explanation": "..." }
     return typeof data?.explanation === "string" ? data.explanation.trim() : null;
   }
 
-  window.LokerLens.services.isAiConfigured = isAiConfigured;
-  window.LokerLens.services.ai = {
+  window.StackMatch.services.isAiConfigured = isAiConfigured;
+  window.StackMatch.services.ai = {
     extractSkills,
     extractCv,
     explainResult,

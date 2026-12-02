@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const ll = window.LokerLens || {};
+  const ll = window.StackMatch || {};
   ll.initMobileNav?.();
   ll.renderMarqueeBackdrop?.();
   ll.initJobAnalyzer?.();

@@ -1,10 +1,10 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.initAnalyzeResultPage = function initAnalyzeResultPage() {
+window.StackMatch.initAnalyzeResultPage = function initAnalyzeResultPage() {
   const resultRoot = document.getElementById("result-card-root");
   if (!resultRoot) return;
 
-  const core = window.LokerLens.core;
+  const core = window.StackMatch.core;
   const { LEVEL_LABELS, IMPORTANCE_LABELS, getScoreInterpretation } = core.constants;
 
   const session = core.loadAnalyzeSession();
@@ -91,8 +91,8 @@ window.LokerLens.initAnalyzeResultPage = function initAnalyzeResultPage() {
   // Fetch AI explanation (if AI configured) and auto-save to Supabase (if logged in)
   (async () => {
     let finalExplanation = session.explanation || mockExplanation;
-    const ai = window.LokerLens.services?.ai;
-    const isAiConfigured = window.LokerLens.services?.isAiConfigured?.() ?? false;
+    const ai = window.StackMatch.services?.ai;
+    const isAiConfigured = window.StackMatch.services?.isAiConfigured?.() ?? false;
 
     if (isAiConfigured && ai?.explainResult && session.explainedRunId !== session.runId) {
       const labelEl = document.getElementById("result-explain-label");
@@ -128,8 +128,8 @@ window.LokerLens.initAnalyzeResultPage = function initAnalyzeResultPage() {
       }
     }
 
-    const sb = window.LokerLens.services?.getSupabase?.();
-    const user = await window.LokerLens.services?.getCurrentUser?.();
+    const sb = window.StackMatch.services?.getSupabase?.();
+    const user = await window.StackMatch.services?.getCurrentUser?.();
     if (!sb || !user || session.savedRunId === session.runId) return;
 
     const { data: inserted, error: insertError } = await sb
@@ -163,7 +163,7 @@ window.LokerLens.initAnalyzeResultPage = function initAnalyzeResultPage() {
     if (latest) {
       core.saveAnalyzeSession({ ...latest, savedRunId: latest.runId });
     }
-    window.LokerLens.showToast?.("Hasil analisis tersimpan ke Profil.");
+    window.StackMatch.showToast?.("Hasil analisis tersimpan ke Profil.");
   })();
 
   const gapsCountEl = document.getElementById("gaps-count");

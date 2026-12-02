@@ -1,5 +1,5 @@
-window.LokerLens = window.LokerLens || {};
-window.LokerLens.core = window.LokerLens.core || {};
+window.StackMatch = window.StackMatch || {};
+window.StackMatch.core = window.StackMatch.core || {};
 
 (() => {
   function clampRequiredLevel(value, fallback = 2) {
@@ -18,7 +18,7 @@ window.LokerLens.core = window.LokerLens.core || {};
   function validateExtraction(raw) {
     if (!raw || typeof raw !== "object") return null;
 
-    const findCanonicalSkill = window.LokerLens.core.findCanonicalSkill;
+    const findCanonicalSkill = window.StackMatch.core.findCanonicalSkill;
     const rawTitle = typeof raw.jobTitle === "string" ? raw.jobTitle.trim() : "";
     const jobTitle = rawTitle.length > 0 ? rawTitle.slice(0, 120) : "Posisi Lowongan";
 
@@ -67,7 +67,7 @@ window.LokerLens.core = window.LokerLens.core || {};
     if (!raw || typeof raw !== "object") return null;
     if (!Array.isArray(raw.skills)) return null;
 
-    const findCanonicalSkill = window.LokerLens.core.findCanonicalSkill;
+    const findCanonicalSkill = window.StackMatch.core.findCanonicalSkill;
     const deduped = new Map();
 
     for (const item of raw.skills) {
@@ -87,6 +87,6 @@ window.LokerLens.core = window.LokerLens.core || {};
     return Array.from(deduped.values());
   }
 
-  window.LokerLens.core.validateExtraction = validateExtraction;
-  window.LokerLens.core.validateCvExtraction = validateCvExtraction;
+  window.StackMatch.core.validateExtraction = validateExtraction;
+  window.StackMatch.core.validateCvExtraction = validateCvExtraction;
 })();

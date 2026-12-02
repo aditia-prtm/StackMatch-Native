@@ -1,7 +1,7 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.initWorkflowCarousel = function initWorkflowCarousel() {
-  const WORKFLOW_STEPS = window.LokerLens.workflowSteps || [];
+window.StackMatch.initWorkflowCarousel = function initWorkflowCarousel() {
+  const WORKFLOW_STEPS = window.StackMatch.workflowSteps || [];
   const tabsEl = document.getElementById("workflow-tabs");
   const previewEl = document.getElementById("workflow-preview");
   if (!tabsEl || !previewEl || !WORKFLOW_STEPS.length) return;

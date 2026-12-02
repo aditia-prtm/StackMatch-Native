@@ -1,9 +1,9 @@
-window.LokerLens = window.LokerLens || {};
+window.StackMatch = window.StackMatch || {};
 
-window.LokerLens.initAuthPage = function initAuthPage() {
-  const showToast = window.LokerLens.showToast;
-  const sb = window.LokerLens.services?.getSupabase?.();
-  const configured = window.LokerLens.services?.isSupabaseConfigured?.() ?? false;
+window.StackMatch.initAuthPage = function initAuthPage() {
+  const showToast = window.StackMatch.showToast;
+  const sb = window.StackMatch.services?.getSupabase?.();
+  const configured = window.StackMatch.services?.isSupabaseConfigured?.() ?? false;
 
   const tabLogin = document.getElementById("auth-tab-login");
   const tabRegister = document.getElementById("auth-tab-register");
