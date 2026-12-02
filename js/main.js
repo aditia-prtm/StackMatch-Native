@@ -7,4 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
   ll.initWorkflowCarousel?.();
   ll.renderRoadmapsGrid?.();
   ll.initAuthPage?.();
+  ll.initAnalyzeSkillsPage?.();
+  ll.initAnalyzeResultPage?.();
+  ll.initRoadmapPage?.();
 });

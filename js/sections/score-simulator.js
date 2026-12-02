@@ -104,7 +104,7 @@ window.LokerLens.initScoreSimulator = function initScoreSimulator() {
               ${priorityGap.roadmapHint}
             </p>
             <a
-              href="#roadmaps"
+              href="./roadmap.html?skill=${encodeURIComponent(priorityGap.name.toLowerCase().replace(/\s+/g, "-"))}"
               class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-white px-4 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200"
             >
               Buka Roadmap

@@ -137,8 +137,68 @@ window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
     }
 
     setInputError(null);
-    showToast("Teks lowongan valid! Halaman hasil analisis akan tersedia di tahap berikutnya.");
+
+    const core = window.LokerLens.core;
+    if (core && core.CANONICAL_SKILLS && core.saveAnalyzeSession) {
+      const lowerText = trimmed.toLowerCase();
+      const detected = [];
+
+      for (const skill of core.CANONICAL_SKILLS) {
+        const needle = skill.name.toLowerCase();
+        if (lowerText.includes(needle)) {
+          detected.push({
+            name: skill.name,
+            category: skill.category,
+            importance: detected.length < 4 ? "required" : "nice_to_have",
+            minLevel: skill.category === "soft" ? 2 : 3,
+          });
+        }
+      }
+
+      const skills =
+        detected.length >= 2
+          ? detected.slice(0, 12)
+          : [
+              { name: "HTML", category: "technical", importance: "required", minLevel: 2 },
+              { name: "CSS", category: "technical", importance: "required", minLevel: 2 },
+              { name: "JavaScript", category: "technical", importance: "required", minLevel: 3 },
+              { name: "React", category: "technical", importance: "required", minLevel: 3 },
+              { name: "TypeScript", category: "technical", importance: "nice_to_have", minLevel: 2 },
+            ];
+
+      const firstLine = trimmed.split(/\r?\n/)[0]?.replace(/^lowongan\s*:\s*/i, "").trim();
+      const jobTitle = firstLine && firstLine.length <= 80 ? firstLine : "Posisi Lowongan";
+
+      const prevSession = core.loadAnalyzeSession();
+      const prevLevels = prevSession?.userLevels || {};
+      const nextLevels = {};
+      for (const s of skills) {
+        nextLevels[s.name] = prevLevels[s.name] ?? 0;
+      }
+
+      core.saveAnalyzeSession({
+        runId: core.createRunId(),
+        jobText: trimmed,
+        extraction: { jobTitle, skills },
+        userLevels: nextLevels,
+        prefilledCount: 0,
+        result: null,
+        explanation: null,
+        explainedRunId: null,
+        savedRunId: null,
+      });
+
+      window.location.href = "./analyze-skills.html";
+      return;
+    }
+
+    showToast("Teks lowongan valid!");
   });
+
+  const existingSession = window.LokerLens.core?.loadAnalyzeSession?.();
+  if (existingSession?.jobText && !textarea.value) {
+    textarea.value = existingSession.jobText;
+  }
 
   syncTextState();
 };
