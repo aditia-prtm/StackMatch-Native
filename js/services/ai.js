@@ -32,32 +32,49 @@ window.LokerLens.services = window.LokerLens.services || {};
     const apiKey = getDirectGroqKey();
     const model = window.LokerLens.config?.GROQ_MODEL || DEFAULT_GROQ_MODEL;
 
-    const body = {
-      model,
-      temperature,
-      max_completion_tokens: maxTokens,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt },
-      ],
+    const sendReq = async (useJsonFormat) => {
+      const body = {
+        model,
+        temperature,
+        max_completion_tokens: maxTokens,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+      };
+      if (model.startsWith("openai/gpt-oss")) {
+        body.reasoning_effort = "low";
+      }
+      if (useJsonFormat) {
+        body.response_format = { type: "json_object" };
+      }
+
+      return fetch(GROQ_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(body),
+      });
     };
-    if (model.startsWith("openai/gpt-oss")) {
-      body.reasoning_effort = "low";
+
+    let res = await sendReq(true);
+    if (res.status === 400) {
+      res = await sendReq(false);
     }
 
-    const res = await fetch(GROQ_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify(body),
-    });
+    if (res.status === 429) {
+      const err = new Error("Layanan AI sedang sibuk, coba lagi sebentar.");
+      err.code = "RATE_LIMITED";
+      throw err;
+    }
 
     if (!res.ok) {
       const errText = await res.text().catch(() => "");
-      throw new Error(`Groq API error (${res.status}): ${errText.slice(0, 180)}`);
+      const err = new Error(`Gagal menghubungi layanan AI (${res.status}): ${errText.slice(0, 140)}`);
+      err.code = "LLM_ERROR";
+      throw err;
     }
 
     const data = await res.json();
@@ -99,12 +116,8 @@ window.LokerLens.services = window.LokerLens.services || {};
   async function extractSkills(jobText) {
     if (!isAiConfigured()) return null;
 
-    let raw;
-    if (getAiBaseUrl()) {
-      raw = await postJson("/extract-skills", { jobText });
-    } else {
-      const skillList = (window.LokerLens.core?.CANONICAL_SKILL_NAMES || []).join(", ");
-      const systemPrompt = `Kamu adalah asisten ekstraksi skill lowongan kerja yang presisi.
+    const skillList = (window.LokerLens.core?.CANONICAL_SKILL_NAMES || []).join(", ");
+    const systemPrompt = `Kamu adalah asisten ekstraksi skill lowongan kerja yang presisi.
 Tugasmu membaca teks lowongan kerja dan mengembalikan JSON valid SAJA tanpa markdown atau teks tambahan.
 Aturan ketat:
 1. Pilih HANYA nama skill yang persis ada di daftar kanonik berikut:
@@ -114,13 +127,24 @@ Aturan ketat:
 4. Tentukan "minLevel" (integer 1-4).
 5. Tentukan "category": "technical" atau "soft".
 6. Format JSON: { "jobTitle": "Nama posisi singkat", "skills": [{ "name": "React", "category": "technical", "importance": "required", "minLevel": 3 }] }`;
-      raw = await callGroqDirect(
-        systemPrompt,
-        `Ekstrak posisi dan daftar skill dari teks lowongan berikut:\n\n"""\n${jobText}\n"""`
-      );
+    const userPrompt = `Ekstrak posisi dan daftar skill dari teks lowongan berikut:\n\n"""\n${jobText}\n"""`;
+
+    let validated = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const raw = getAiBaseUrl()
+        ? await postJson("/extract-skills", { jobText })
+        : await callGroqDirect(systemPrompt, userPrompt);
+      validated = window.LokerLens.core.validateExtraction(raw);
+      if (validated) break;
     }
 
-    return window.LokerLens.core.validateExtraction(raw);
+    if (!validated) {
+      const err = new Error("Format hasil ekstraksi AI tidak sesuai. Silakan coba lagi.");
+      err.code = "LLM_ERROR";
+      throw err;
+    }
+
+    return validated;
   }
 
   async function extractCv(cvText) {
@@ -128,25 +152,25 @@ Aturan ketat:
       throw new Error("GROQ_API_KEY belum diisi di js/core/config.js.");
     }
 
-    let raw;
-    if (getAiBaseUrl()) {
-      raw = await postJson("/extract-cv", { cvText });
-    } else {
-      const skillList = (window.LokerLens.core?.CANONICAL_SKILL_NAMES || []).join(", ");
-      const systemPrompt = `Kamu adalah asisten pembaca CV yang presisi.
+    const skillList = (window.LokerLens.core?.CANONICAL_SKILL_NAMES || []).join(", ");
+    const systemPrompt = `Kamu adalah asisten pembaca CV yang presisi.
 Kembalikan JSON valid SAJA tanpa markdown.
 Pilih HANYA nama skill yang persis ada di daftar kanonik berikut:
 [${skillList}]
 Format JSON: { "skills": [{ "name": "JavaScript", "level": 3 }] }`;
-      raw = await callGroqDirect(
-        systemPrompt,
-        `Ekstrak skill dan perkiraan level dari teks CV berikut:\n\n"""\n${cvText}\n"""`
-      );
+    const userPrompt = `Ekstrak skill dan perkiraan level dari teks CV berikut:\n\n"""\n${cvText}\n"""`;
+
+    let skills = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const raw = getAiBaseUrl()
+        ? await postJson("/extract-cv", { cvText })
+        : await callGroqDirect(systemPrompt, userPrompt);
+      skills = window.LokerLens.core.validateCvExtraction(raw);
+      if (skills) break;
     }
 
-    const skills = window.LokerLens.core.validateCvExtraction(raw);
     if (!skills) {
-      throw new Error("Format hasil pembacaan CV tidak sesuai.");
+      throw new Error("Format hasil pembacaan CV tidak sesuai. Silakan coba lagi.");
     }
     return skills;
   }

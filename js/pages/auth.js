@@ -25,6 +25,28 @@ window.LokerLens.initAuthPage = function initAuthPage() {
   const nextRaw = params.get("next") || "./profile.html";
   const nextPath = nextRaw.startsWith("./") || nextRaw.startsWith("/") ? nextRaw : "./profile.html";
 
+  // Handle redirect back from Supabase email confirmation (success or error in hash/query)
+  if (sb) {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const urlErr = hashParams.get("error_description") || params.get("error_description");
+    if (urlErr && loginError) {
+      loginError.textContent = urlErr.replace(/\+/g, " ");
+      loginError.classList.remove("hidden");
+    }
+
+    sb.auth.getUser().then(({ data }) => {
+      if (data?.user) {
+        window.location.replace(nextPath);
+      }
+    });
+
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session?.user) {
+        window.location.replace(nextPath);
+      }
+    });
+  }
+
   function switchAuthTab(mode) {
     const isLogin = mode === "login";
     tabLogin.setAttribute("aria-selected", String(isLogin));
@@ -118,7 +140,16 @@ window.LokerLens.initAuthPage = function initAuthPage() {
       return;
     }
 
-    const { data, error } = await sb.auth.signUp({ email, password });
+    const redirectUrl = new URL("./login.html", window.location.href);
+    redirectUrl.searchParams.set("next", nextPath);
+
+    const { data, error } = await sb.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: redirectUrl.href,
+      },
+    });
     if (error) {
       if (registerError) {
         registerError.textContent = error.message;
@@ -131,7 +162,11 @@ window.LokerLens.initAuthPage = function initAuthPage() {
       showToast("Akun berhasil dibuat!");
       window.location.href = nextPath;
     } else {
-      showToast("Cek email kamu untuk konfirmasi pendaftaran.");
+      registerForm.classList.add("hidden");
+      const confirmCard = document.getElementById("register-confirm-card");
+      const confirmEmail = document.getElementById("register-confirm-email");
+      if (confirmEmail) confirmEmail.textContent = email;
+      confirmCard?.classList.remove("hidden");
     }
   });
 };

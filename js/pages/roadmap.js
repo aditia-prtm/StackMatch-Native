@@ -76,9 +76,10 @@ window.LokerLens.initRoadmapPage = function initRoadmapPage() {
     }
   }
 
-  let completedIds = loadProgress();
+  let completedIds = new Set();
   let currentUser = null;
   const sb = window.LokerLens.services?.getSupabase?.();
+  const showToast = window.LokerLens.showToast;
 
   (async () => {
     if (!sb) return;
@@ -111,12 +112,16 @@ window.LokerLens.initRoadmapPage = function initRoadmapPage() {
                 <span class="tabular-nums text-emerald-400">${pct}%</span>)
               </p>
             </div>
-            <a
-              href="./login.html"
-              class="inline-flex h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/[0.06] px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-            >
-              Masuk untuk Sinkron Cloud
-            </a>
+            ${
+              !currentUser
+                ? `<a
+                    href="./login.html?next=${encodeURIComponent(`./roadmap.html?skill=${core.skillSlug(canonical.name)}`)}"
+                    class="inline-flex h-10 items-center gap-2 rounded-lg border border-white/15 bg-white/[0.06] px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                  >
+                    Masuk untuk Simpan Progres
+                  </a>`
+                : ""
+            }
           </div>
           <div class="mt-4 h-2 w-full overflow-hidden rounded-full bg-white/10">
             <div class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: ${pct}%"></div>
@@ -184,6 +189,13 @@ window.LokerLens.initRoadmapPage = function initRoadmapPage() {
 
     stepsRoot.querySelectorAll("button[data-step-toggle]").forEach((btn) => {
       btn.addEventListener("click", async () => {
+        if (!sb || !currentUser) {
+          showToast?.({
+            tone: "info",
+            message: "Masuk terlebih dahulu untuk menyimpan progres roadmap kamu.",
+          });
+          return;
+        }
         const stepId = btn.getAttribute("data-step-toggle");
         if (!stepId) return;
         const wasDone = completedIds.has(stepId);
@@ -192,22 +204,29 @@ window.LokerLens.initRoadmapPage = function initRoadmapPage() {
         } else {
           completedIds.add(stepId);
         }
-        saveProgress(completedIds);
         renderSteps();
 
-        if (sb && currentUser) {
-          if (wasDone) {
-            await sb
-              .from("roadmap_progress")
-              .delete()
-              .eq("user_id", currentUser.id)
-              .eq("skill_name", canonical.name)
-              .eq("step_id", stepId);
-          } else {
-            await sb.from("roadmap_progress").upsert(
-              { user_id: currentUser.id, skill_name: canonical.name, step_id: stepId },
-              { onConflict: "user_id,skill_name,step_id", ignoreDuplicates: true }
-            );
+        if (wasDone) {
+          const { error } = await sb
+            .from("roadmap_progress")
+            .delete()
+            .eq("user_id", currentUser.id)
+            .eq("skill_name", canonical.name)
+            .eq("step_id", stepId);
+          if (error) {
+            completedIds.add(stepId);
+            renderSteps();
+            showToast?.("Gagal memperbarui progres. Coba lagi sebentar.", "error");
+          }
+        } else {
+          const { error } = await sb.from("roadmap_progress").upsert(
+            { user_id: currentUser.id, skill_name: canonical.name, step_id: stepId },
+            { onConflict: "user_id,skill_name,step_id", ignoreDuplicates: true }
+          );
+          if (error) {
+            completedIds.delete(stepId);
+            renderSteps();
+            showToast?.("Gagal memperbarui progres. Coba lagi sebentar.", "error");
           }
         }
       });

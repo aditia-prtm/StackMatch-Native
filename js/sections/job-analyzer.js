@@ -20,11 +20,35 @@ window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
   const previewWrap = document.getElementById("image-preview-wrap");
   const previewImg = document.getElementById("image-preview-img");
   const imageError = document.getElementById("image-error");
+  const imageLockCard = document.getElementById("image-lock-card");
+  const imageUploadArea = document.getElementById("image-upload-area");
+  const imageTabLockIcon = document.getElementById("image-tab-lock-icon");
 
   if (!form || !textarea) return;
 
   let activeTab = "text";
   let previewObjectUrl = null;
+  let isLoggedIn = false;
+
+  function syncImageAuthUi() {
+    imageLockCard?.classList.toggle("hidden", isLoggedIn);
+    imageUploadArea?.classList.toggle("hidden", !isLoggedIn);
+    imageTabLockIcon?.classList.toggle("hidden", isLoggedIn);
+  }
+
+  const sb = window.LokerLens.services?.getSupabase?.();
+  if (sb) {
+    sb.auth.getUser().then(({ data }) => {
+      isLoggedIn = Boolean(data?.user);
+      syncImageAuthUi();
+    });
+    sb.auth.onAuthStateChange((_event, authSession) => {
+      isLoggedIn = Boolean(authSession?.user);
+      syncImageAuthUi();
+    });
+  } else {
+    syncImageAuthUi();
+  }
 
   function setInputError(msg) {
     if (!errorEl) return;
@@ -249,7 +273,12 @@ window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
         window.location.href = "./analyze-skills.html";
       }
     } catch (err) {
-      showToast(err?.message || "Gagal menganalisis teks lowongan.", "error");
+      showToast({
+        tone: "error",
+        message: err?.message || "Gagal menganalisis teks lowongan.",
+        actionLabel: "Coba lagi",
+        onAction: () => form.requestSubmit(),
+      });
     } finally {
       if (submitBtn && originalSubmitHtml) {
         submitBtn.disabled = false;
