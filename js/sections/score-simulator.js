@@ -35,6 +35,7 @@ window.LokerLens.initScoreSimulator = function initScoreSimulator() {
       (s) => (currentLevels[s.name] ?? 0) !== s.defaultUserLevel
     );
     resetBtnEl?.classList.toggle("hidden", !isModified);
+    resetBtnEl?.classList.toggle("inline-flex", isModified);
 
     roleTabsEl.innerHTML = SAMPLE_ROLES.map((role) => {
       const selected = role.id === activeRoleId;

@@ -26,11 +26,17 @@ window.LokerLens.initAnalyzeSkillsPage = function initAnalyzeSkillsPage() {
     const user = await window.LokerLens.services?.getCurrentUser?.();
     if (!sb || !user) return;
 
-    document.getElementById("cv-login-link")?.classList.add("hidden");
-    document.getElementById("open-cv-modal-btn")?.classList.remove("hidden");
+    const cvLoginLink = document.getElementById("cv-login-link");
+    cvLoginLink?.classList.add("hidden");
+    cvLoginLink?.classList.remove("inline-flex");
+
+    const openCvBtnEl = document.getElementById("open-cv-modal-btn");
+    openCvBtnEl?.classList.remove("hidden");
+    openCvBtnEl?.classList.add("inline-flex");
 
     const saveProfileBtn = document.getElementById("save-profile-skills-btn");
     saveProfileBtn?.classList.remove("hidden");
+    saveProfileBtn?.classList.add("inline-flex");
     saveProfileBtn?.addEventListener("click", async () => {
       const rows = session.extraction.skills
         .filter((s) => (session.userLevels[s.name] ?? 0) > 0)

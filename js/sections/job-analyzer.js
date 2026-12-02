@@ -97,7 +97,9 @@ window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
     }
 
     sampleBtn?.classList.toggle("hidden", !isText);
+    sampleBtn?.classList.toggle("inline-flex", isText);
     submitBtn?.classList.toggle("hidden", !isText);
+    submitBtn?.classList.toggle("inline-flex", isText);
     syncTextState();
   }
 
@@ -144,6 +146,7 @@ window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
     const ocrWrap = document.getElementById("ocr-progress-wrap");
     const ocrPct = document.getElementById("ocr-progress-pct");
     const ocrBar = document.getElementById("ocr-progress-bar");
+    const dropzone = document.getElementById("image-dropzone");
     const fileParser = window.LokerLens.services?.fileParser;
 
     if (!fileParser?.extractTextFromImage) {
@@ -151,6 +154,7 @@ window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
       return;
     }
 
+    dropzone?.classList.add("hidden");
     ocrWrap?.classList.remove("hidden");
     if (ocrPct) ocrPct.textContent = "0%";
     if (ocrBar) ocrBar.style.width = "0%";
@@ -181,6 +185,7 @@ window.LokerLens.initJobAnalyzer = function initJobAnalyzer() {
       }
     } finally {
       ocrWrap?.classList.add("hidden");
+      dropzone?.classList.remove("hidden");
     }
   });
 
