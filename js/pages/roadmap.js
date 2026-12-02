@@ -14,7 +14,6 @@ window.LokerLens.initRoadmapPage = function initRoadmapPage() {
 
   const roadmap = core.getRoadmap(canonical.name);
   const allSkills = core.getAllRoadmapSkills();
-  const PROGRESS_KEY = "lokerlens_roadmap_progress_v1";
 
   document.title = `${roadmap ? roadmap.title : canonical.name} | LokerLens`;
 
@@ -53,27 +52,6 @@ window.LokerLens.initRoadmapPage = function initRoadmapPage() {
         </p>
       </div>`;
     return;
-  }
-
-  function loadProgress() {
-    try {
-      const raw = window.localStorage.getItem(PROGRESS_KEY);
-      const parsed = raw ? JSON.parse(raw) : {};
-      return Array.isArray(parsed[canonical.name]) ? new Set(parsed[canonical.name]) : new Set();
-    } catch {
-      return new Set();
-    }
-  }
-
-  function saveProgress(set) {
-    try {
-      const raw = window.localStorage.getItem(PROGRESS_KEY);
-      const parsed = raw ? JSON.parse(raw) : {};
-      parsed[canonical.name] = Array.from(set);
-      window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(parsed));
-    } catch {
-      // Ignore storage errors
-    }
   }
 
   let completedIds = new Set();
