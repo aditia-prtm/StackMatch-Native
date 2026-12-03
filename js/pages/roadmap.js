@@ -156,7 +156,7 @@ window.StackMatch.initRoadmapPage = function initRoadmapPage() {
                 <div class="aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-[#09090b]">
                   <iframe
                     class="h-full w-full"
-                    src="https://www.youtube.com/embed/${videoInfo.id}"
+                    src="https://www.youtube.com/embed/${videoInfo.id}?enablejsapi=1"
                     title="${videoInfo.title}"
                     loading="lazy"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

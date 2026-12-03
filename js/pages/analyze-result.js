@@ -96,7 +96,7 @@ window.StackMatch.initAnalyzeResultPage = function initAnalyzeResultPage() {
   });
 
   document.getElementById("copy-summary-btn")?.addEventListener("click", async () => {
-    const summaryText = `LokerLens - ${extraction.jobTitle}\nSkor Kecocokan: ${result.score}% (${interp.label})\nSkill Terpenuhi: ${result.matched.length} | Gap: ${result.gaps.length}\n\n${document.getElementById("result-explain-text")?.textContent || ""}`;
+    const summaryText = `StackMatch - ${extraction.jobTitle}\nSkor Kecocokan: ${result.score}% (${interp.label})\nSkill Terpenuhi: ${result.matched.length} | Gap: ${result.gaps.length}\n\n${document.getElementById("result-explain-text")?.textContent || ""}`;
     try {
       await navigator.clipboard?.writeText(summaryText);
     } catch {
