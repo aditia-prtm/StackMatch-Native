@@ -101,6 +101,7 @@ window.StackMatch.initRiwayatPage = async function initRiwayatPage() {
       btn.addEventListener("click", async () => {
         const id = btn.getAttribute("data-delete-id");
         if (!id) return;
+        if (!window.confirm("Yakin ingin menghapus riwayat analisis ini?")) return;
         const { error } = await sb.from("analyses").delete().eq("id", id).eq("user_id", user.id);
         if (error) {
           showToast("Gagal menghapus riwayat.", "error");

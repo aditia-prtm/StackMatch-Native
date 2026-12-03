@@ -34,6 +34,16 @@ input:disabled {
   cursor: not-allowed;
 }
 
+.principle-num {
+  float: left;
+  width: 2.5rem;
+  padding-top: 0.2rem;
+}
+
+.principle-clear {
+  clear: both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

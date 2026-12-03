@@ -5,7 +5,7 @@ window.StackMatch.initAnalyzeResultPage = function initAnalyzeResultPage() {
   if (!resultRoot) return;
 
   const core = window.StackMatch.core;
-  const { LEVEL_LABELS, IMPORTANCE_LABELS, getScoreInterpretation } = core.constants;
+  const { LEVEL_LABELS, IMPORTANCE_LABELS, CATEGORY_LABELS, getScoreInterpretation } = core.constants;
 
   const session = core.loadAnalyzeSession();
   if (!session || !session.extraction) {
@@ -61,6 +61,13 @@ window.StackMatch.initAnalyzeResultPage = function initAnalyzeResultPage() {
       </div>
 
       <div class="flex flex-wrap gap-2">
+        <button
+          id="copy-summary-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-xs font-medium text-white hover:bg-white/10 transition-colors"
+        >
+          Salin Ringkasan
+        </button>
         <a
           href="./analyze-skills.html"
           class="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-xs font-medium text-white hover:bg-white/10 transition-colors"
@@ -86,6 +93,16 @@ window.StackMatch.initAnalyzeResultPage = function initAnalyzeResultPage() {
   document.getElementById("new-analysis-btn")?.addEventListener("click", () => {
     core.clearAnalyzeSession();
     window.location.href = "./index.html#analyzer";
+  });
+
+  document.getElementById("copy-summary-btn")?.addEventListener("click", async () => {
+    const summaryText = `LokerLens - ${extraction.jobTitle}\nSkor Kecocokan: ${result.score}% (${interp.label})\nSkill Terpenuhi: ${result.matched.length} | Gap: ${result.gaps.length}\n\n${document.getElementById("result-explain-text")?.textContent || ""}`;
+    try {
+      await navigator.clipboard?.writeText(summaryText);
+    } catch {
+      // Ignore clipboard fallback
+    }
+    window.alert("Ringkasan hasil analisis berhasil disalin!");
   });
 
   // Fetch AI explanation (if AI configured) and auto-save to Supabase (if logged in)
@@ -253,5 +270,32 @@ window.StackMatch.initAnalyzeResultPage = function initAnalyzeResultPage() {
         )
         .join("");
     }
+  }
+
+  const tableBody = document.getElementById("skills-table-body");
+  if (tableBody) {
+    const allItems = [...result.gaps, ...result.matched];
+    tableBody.innerHTML = allItems
+      .map((item) => {
+        const isMatched = item.ratio >= 1;
+        return `
+          <tr class="hover:bg-white/[0.02]">
+            <td class="px-4 py-3 font-semibold text-white">${item.name}</td>
+            <td class="px-4 py-3 text-zinc-400">${CATEGORY_LABELS[item.category] || item.category}</td>
+            <td class="px-4 py-3">${IMPORTANCE_LABELS[item.importance]}</td>
+            <td class="px-4 py-3 tabular-nums">${item.userLevel} (${LEVEL_LABELS[item.userLevel]})</td>
+            <td class="px-4 py-3 tabular-nums">${item.minLevel} (${LEVEL_LABELS[item.minLevel]})</td>
+            <td class="px-4 py-3">
+              <span class="rounded-md border px-2 py-0.5 text-xs font-medium ${
+                isMatched
+                  ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300"
+                  : "border-rose-500/30 bg-rose-500/15 text-rose-300"
+              }">
+                ${isMatched ? "Terpenuhi" : "Gap"}
+              </span>
+            </td>
+          </tr>`;
+      })
+      .join("");
   }
 };

@@ -27,6 +27,17 @@ window.StackMatch.initRoadmapPage = function initRoadmapPage() {
   }
   if (activeNameEl) activeNameEl.textContent = canonical.name;
 
+  document.getElementById("roadmap-search-btn")?.addEventListener("click", () => {
+    const query = window.prompt("Masukkan nama skill yang ingin dicari (contoh: React, Python, Docker):");
+    if (!query || !query.trim()) return;
+    const found = allSkills.find((name) => name.toLowerCase().includes(query.trim().toLowerCase()));
+    if (!found) {
+      window.alert(`Roadmap untuk "${query.trim()}" belum tersedia di daftar 30 roadmap.`);
+      return;
+    }
+    window.location.href = `./roadmap.html?skill=${core.skillSlug(found)}`;
+  });
+
   dirEl.innerHTML = allSkills
     .map((name) => {
       const active = name === canonical.name;

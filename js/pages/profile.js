@@ -277,6 +277,7 @@ window.StackMatch.initProfilePage = async function initProfilePage() {
       btn.addEventListener("click", async () => {
         const skillName = btn.getAttribute("data-delete-skill");
         if (!skillName) return;
+        if (!window.confirm(`Hapus skill "${skillName}" dari profil?`)) return;
         const { error } = await sb
           .from("user_skills")
           .delete()
