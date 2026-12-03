@@ -45,6 +45,11 @@
           <span>StackMatch</span>
         </a>
 
+        <!-- Background Focus Audio -->
+        <audio id="ll-bg-audio" class="hidden" loop preload="none">
+          <source src="./media/focus-loop.wav" type="audio/wav" />
+        </audio>
+
         <div class="hidden md:flex items-center gap-2.5">
           <nav aria-label="Navigasi utama" class="flex items-center gap-1">
             <a
@@ -159,6 +164,7 @@
       </div>
     </footer>
 
+    <!-- Toast Container -->
     <div id="toast-root" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

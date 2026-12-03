@@ -30,12 +30,15 @@ window.StackMatch.initMobileNav = function initMobileNav() {
     const desktopGroup = navEl?.parentElement;
     if (!navEl || !headerRow || !desktopGroup || document.getElementById("nav-audio-btn")) return;
 
-    const audio = document.createElement("audio");
-    audio.id = "ll-bg-audio";
-    audio.src = "./media/focus-loop.wav";
-    audio.loop = true;
-    audio.preload = "none";
-    document.body.appendChild(audio);
+    let audio = document.getElementById("ll-bg-audio");
+    if (!audio) {
+      audio = document.createElement("audio");
+      audio.id = "ll-bg-audio";
+      audio.src = "./media/focus-loop.wav";
+      audio.loop = true;
+      audio.preload = "none";
+      document.body.appendChild(audio);
+    }
 
     const audioBtn = document.createElement("button");
     audioBtn.id = "nav-audio-btn";
